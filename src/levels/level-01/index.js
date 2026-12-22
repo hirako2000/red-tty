@@ -6,7 +6,7 @@ export const level01 = {
   estimatedTime: '3–7 minutes',
   subnet: '10.10.1.0/24',
   description:
-    'You are positioned on an internal virtual testing subnet (10.10.1.0/24). An unknown target host is suspected at 10.10.1.20. Your objective is to discover the host, identify exposed listening services, and exploit an unauthenticated debug endpoint to retrieve the root flag.',
+    'You are positioned on an internal virtual testing subnet (10.10.1.0/24). An unknown target host is suspected at 10.10.1.20. Your objective is to discover the host, identify exposed listening services, enumerate unauthenticated diagnostic routes, and exploit the endpoint to retrieve the root flag.',
 
   nodes: [
     {
@@ -33,7 +33,7 @@ export const level01 = {
   ],
 
   objective: {
-    summary: 'Discover target host at 10.10.1.20, probe port 8080, and retrieve the flag from /root/flag.txt.',
+    summary: 'Discover target host at 10.10.1.20, probe port 8080, enumerate diagnostic endpoints, and retrieve the proof flag from /root/flag.txt.',
     targetId: 'target-1',
     targetIp: '10.10.1.20',
     targetPort: 8080,
@@ -55,8 +55,14 @@ export const level01 = {
     },
     {
       id: 3,
-      title: 'Hint 3: Exploit Unauthenticated Endpoint',
-      text: 'The exposed service on port 8080 exposes an unauthenticated debug flag route. Inspect the server banner routes from Hint 2, query the flag endpoint, then submit the flag string.',
+      title: 'Hint 3: Diagnostic Route Enumeration',
+      text: 'Inspect the endpoints listed in the root HTTP response. Execute `curl` against the diagnostic endpoint (e.g. `/info`) to inspect unauthenticated routes.',
+      toolRef: 'curl',
+    },
+    {
+      id: 4,
+      title: 'Hint 4: Exploit Unauthenticated Flag Route',
+      text: 'Inspect the unauthenticated routes JSON object returned by the diagnostic endpoint. Access the flag route to read `/root/flag.txt`, then copy and submit the flag.',
       toolRef: 'curl',
     },
   ],
@@ -75,15 +81,23 @@ export const level01 = {
       name: 'Inspect Exposed Service (HTTP Banner)',
       command: 'curl -i http://10.10.1.20:8080/',
       hintCommand: 'curl -i http://<target-ip>:<port>/',
-      explanation: 'Probe HTTP daemon port on target host to inspect response headers and discover available endpoint routes.',
-      expectedPattern: /200 OK|Server: HTTP-Debug|exposed/i,
+      explanation: 'Probe HTTP daemon port on target host to inspect response headers and discover initial public endpoints.',
+      expectedPattern: /200 OK|Server: HTTP-Debug|routes: \/status, \/info/i,
     },
     {
       step: 3,
-      name: 'Retrieve Flag via Discovered Route',
+      name: 'Diagnostic Endpoint Exploration',
+      command: 'curl http://10.10.1.20:8080/info',
+      hintCommand: 'curl http://<target-ip>:<port>/<endpoint>',
+      explanation: 'Query the public diagnostic endpoint discovered in Step 2 to enumerate hidden unauthenticated routes.',
+      expectedPattern: /unauthenticated_routes|flag/i,
+    },
+    {
+      step: 4,
+      name: 'Unauthenticated Flag Extraction',
       command: 'curl http://10.10.1.20:8080/flag',
       hintCommand: 'curl http://<target-ip>:<port>/<discovered-route>',
-      explanation: 'Access the unauthenticated diagnostic route discovered in Step 1.2 to read the root proof flag.',
+      explanation: 'Access the unauthenticated route revealed during diagnostic exploration to read the root proof flag.',
       expectedPattern: /FLAG\{p3rim3t3r_d1scov3ry_b2a79\}/,
     },
   ],

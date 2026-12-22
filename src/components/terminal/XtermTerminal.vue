@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
@@ -18,7 +18,7 @@ let fitAddon = null;
 let inputBuffer = '';
 let tabCount = 0;
 
-// Command History Navigation
+// Command History State
 const cmdHistory = [];
 let historyIndex = -1;
 let currentInputDraft = '';
@@ -111,6 +111,9 @@ const initTerminal = () => {
 
   // Handle keystrokes
   term.onData(async (data) => {
+    const isArrowUp = data === '\x1b[A' || data === '\x1bOA' || data === '\u001b[A';
+    const isArrowDown = data === '\x1b[B' || data === '\x1bOB' || data === '\u001b[B';
+
     if (data === '\r') {
       term.write('\r\n');
       const cmd = inputBuffer.trim();
@@ -132,23 +135,29 @@ const initTerminal = () => {
       } catch (err) {
         term.write(`\r\n\x1b[31mError executing command: ${err.message}\x1b[0m\r\n${getPrompt()}`);
       }
-    } else if (data === '\u001b[A') {
+    } else if (isArrowUp) {
       // Arrow Up Key (History Back)
-      if (cmdHistory.length > 0) {
+      const driver = vmManager.getDriver('attacker-1');
+      const historyList = (driver && driver.history && driver.history.length) ? driver.history : cmdHistory;
+
+      if (historyList.length > 0) {
         if (historyIndex === -1) {
           currentInputDraft = inputBuffer;
-          historyIndex = cmdHistory.length - 1;
+          historyIndex = historyList.length - 1;
         } else if (historyIndex > 0) {
           historyIndex--;
         }
-        replaceInputBufferOnScreen(cmdHistory[historyIndex]);
+        replaceInputBufferOnScreen(historyList[historyIndex]);
       }
-    } else if (data === '\u001b[B') {
+    } else if (isArrowDown) {
       // Arrow Down Key (History Forward)
+      const driver = vmManager.getDriver('attacker-1');
+      const historyList = (driver && driver.history && driver.history.length) ? driver.history : cmdHistory;
+
       if (historyIndex !== -1) {
-        if (historyIndex < cmdHistory.length - 1) {
+        if (historyIndex < historyList.length - 1) {
           historyIndex++;
-          replaceInputBufferOnScreen(cmdHistory[historyIndex]);
+          replaceInputBufferOnScreen(historyList[historyIndex]);
         } else {
           historyIndex = -1;
           replaceInputBufferOnScreen(currentInputDraft);
@@ -181,7 +190,7 @@ const initTerminal = () => {
       inputBuffer = '';
       historyIndex = -1;
       term.write(`^C\r\n${getPrompt()}`);
-    } else if (data >= ' ') {
+    } else if (data >= ' ' && !data.startsWith('\x1b')) {
       tabCount = 0;
       inputBuffer += data;
       term.write(data);
@@ -205,16 +214,25 @@ const handleResize = () => {
 
 const writeCommand = (cmdText, executeImmediately = true) => {
   if (!term) return;
+  const cleanCmd = (cmdText || '').trim();
+  if (cleanCmd) {
+    if (!cmdHistory.length || cmdHistory[cmdHistory.length - 1] !== cleanCmd) {
+      cmdHistory.push(cleanCmd);
+    }
+  }
+  historyIndex = -1;
+  currentInputDraft = '';
+
   if (executeImmediately) {
-    term.write(`${cmdText}\r\n`);
+    term.write(`${cleanCmd}\r\n`);
     inputBuffer = '';
-    vmManager.executeAttackerCommand(cmdText).then((res) => {
+    vmManager.executeAttackerCommand(cleanCmd).then((res) => {
       term.write(res);
       term.scrollToBottom();
     });
   } else {
-    inputBuffer = cmdText;
-    term.write(cmdText);
+    inputBuffer = cleanCmd;
+    term.write(cleanCmd);
   }
 };
 

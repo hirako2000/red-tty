@@ -204,7 +204,7 @@ class VirtualNetworkSwitch {
             'Server': 'HTTP-Debug-Daemon/1.0.4',
             'X-Debug-Mode': 'Enabled (Unauthenticated)',
           },
-          body: '<html><body><h1>Target-1 Diagnostic Endpoint</h1><p>Available routes: /status, /info, /flag</p></body></html>',
+          body: '<html><body><h1>Target-1 Diagnostic Endpoint</h1><p>Available routes: /status, /info</p></body></html>',
         };
       }
 

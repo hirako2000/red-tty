@@ -18,7 +18,7 @@ export const missionLevels = [
     status: 'PLAYABLE',
     playableUrl: '/playground/level-1',
     description:
-      'Initial playable vertical slice. Positioned on 10.10.1.0/24 virtual subnet to discover black-box target 10.10.1.20, enumerate port 8080, and exploit unauthenticated debug endpoints.',
+      'Initial playable vertical slice. Positioned on 10.10.1.0/24 virtual subnet to discover black-box target 10.10.1.20, enumerate port 8080, discover unauthenticated diagnostic routes, and retrieve the root flag.',
     missions: [
       {
         id: 'M-1.1',
@@ -45,12 +45,23 @@ export const missionLevels = [
       {
         id: 'M-1.3',
         number: '1.3',
+        title: 'Diagnostic Route Enumeration',
+        category: 'SERVICE ENUMERATION',
+        target: '10.10.1.20',
+        port: '8080/tcp',
+        command: 'curl http://<target-ip>:<port>/info',
+        summary: 'Query the /info diagnostic endpoint discovered from root banner to enumerate unauthenticated routes including /flag.',
+        status: 'PLAYABLE',
+      },
+      {
+        id: 'M-1.4',
+        number: '1.4',
         title: 'Unauthenticated Flag Extraction',
         category: 'WEB EXPLOITATION',
         target: '10.10.1.20',
         port: '8080/tcp',
-        command: 'curl http://<target-ip>:<port>/<route>',
-        summary: 'Exploit unauthenticated diagnostic routes discovered during enumeration to retrieve /root/flag.txt and submit the proof artifact.',
+        command: 'curl http://<target-ip>:<port>/<discovered-route>',
+        summary: 'Access the /flag endpoint discovered from /info to read /root/flag.txt and submit the proof artifact.',
         status: 'PLAYABLE',
       },
     ],

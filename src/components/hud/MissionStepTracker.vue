@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { levelStore } from '@/stores/levelStore.js';
-import { uiStore } from '@/stores/uiStore.js';
 import Progress from '@/components/Progress.vue';
 import { CheckCircle2, Circle, Target, ChevronRight, ChevronDown, ChevronUp } from '@lucide/vue';
 
@@ -11,7 +10,8 @@ const sequence = computed(() => {
   return levelStore.levelData?.solverSequence || [
     { step: 1, name: 'Verify Host Liveness (ICMP Echo)', command: 'ping -c 2 10.10.1.20', hintCommand: 'ping -c 2 <target-ip>', explanation: 'Sends ICMP echo packets to 10.10.1.20.' },
     { step: 2, name: 'Inspect Exposed Service (HTTP Banner)', command: 'curl -i http://10.10.1.20:8080/', hintCommand: 'curl -i http://<target-ip>:<port>/', explanation: 'Queries HTTP server root on port 8080.' },
-    { step: 3, name: 'Retrieve Flag via Discovered Route', command: 'curl http://10.10.1.20:8080/flag', hintCommand: 'curl http://<target-ip>:<port>/<discovered-route>', explanation: 'Fetches /root/flag.txt from route.' },
+    { step: 3, name: 'Diagnostic Endpoint Exploration', command: 'curl http://10.10.1.20:8080/info', hintCommand: 'curl http://<target-ip>:<port>/<endpoint>', explanation: 'Queries diagnostic endpoint to discover unauthenticated routes.' },
+    { step: 4, name: 'Unauthenticated Flag Extraction', command: 'curl http://10.10.1.20:8080/flag', hintCommand: 'curl http://<target-ip>:<port>/<discovered-route>', explanation: 'Fetches /root/flag.txt from route.' },
   ];
 });
 

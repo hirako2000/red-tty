@@ -180,6 +180,16 @@ export class V86VMDriver {
         const fullArg = arg.slice(0, slashIdx + 1) + 'flag ';
         return { completed: cmdPrefix + fullArg, matches: ['/flag'] };
       }
+      if ('/info'.startsWith(arg) || arg.endsWith('/in') || arg.endsWith('/inf')) {
+        const slashIdx = arg.lastIndexOf('/');
+        const fullArg = arg.slice(0, slashIdx + 1) + 'info ';
+        return { completed: cmdPrefix + fullArg, matches: ['/info'] };
+      }
+      if ('/status'.startsWith(arg) || arg.endsWith('/st') || arg.endsWith('/stat')) {
+        const slashIdx = arg.lastIndexOf('/');
+        const fullArg = arg.slice(0, slashIdx + 1) + 'status ';
+        return { completed: cmdPrefix + fullArg, matches: ['/status'] };
+      }
     }
 
     if ('10.10.1.20'.startsWith(arg)) {
@@ -419,7 +429,7 @@ export class V86VMDriver {
         } else {
           output += `${node.content.replace(/\n/g, '\r\n')}`;
           if (node.content.includes('FLAG{')) {
-            levelStore.completeStep(2);
+            levelStore.completeStep(3);
           }
         }
       }
@@ -504,10 +514,12 @@ export class V86VMDriver {
           }
           output += `${res.body}\r\n`;
 
-          // Auto detect Step 2 or Step 3 accomplishment
+          // Step detection: /flag (Step 4), /info (Step 3), root / (Step 2)
           if (path === '/flag' || path === 'flag') {
-            levelStore.completeStep(2);
+            levelStore.completeStep(3);
             levelStore.submitFlag(res.body);
+          } else if (path === '/info' || path === 'info') {
+            levelStore.completeStep(2);
           } else {
             levelStore.completeStep(1);
           }
