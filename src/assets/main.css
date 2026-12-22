@@ -1,0 +1,704 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Share Tech Mono', monospace;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Share Tech Mono', monospace;
+}
+
+/* =====================================================================
+   1. TYPOGRAPHY THEMES & OPTICAL SIZE NORMALIZATION
+   ===================================================================== */
+:root, [data-typo-theme="tactical"] {
+  --font-display: 'Share Tech Mono', monospace;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  --font-display-scale: 0.9rem;
+  --font-body-scale: 0.94rem;
+}
+
+[data-typo-theme="retro"] {
+  --font-display: 'VT323', monospace;
+  --font-mono: 'Space Mono', monospace;
+  --font-display-scale: 0.92rem;
+  --font-body-scale: 0.92rem;
+}
+
+[data-typo-theme="mecha"] {
+  --font-display: 'Orbitron', monospace;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  --font-display-scale: 0.88rem;
+  --font-body-scale: 0.94rem;
+}
+
+/* Optical font size normalization using rem/em best practices */
+:root .font-display,
+[data-typo-theme="tactical"] .font-display,
+[data-typo-theme="tactical"] h1,
+[data-typo-theme="tactical"] h2,
+[data-typo-theme="tactical"] h3,
+[data-typo-theme="tactical"] h4,
+[data-typo-theme="tactical"] .cyber-btn {
+  font-size: 0.9em;
+  letter-spacing: 0.08em;
+}
+
+:root .font-code,
+[data-typo-theme="tactical"] .font-code,
+[data-typo-theme="tactical"] p,
+[data-typo-theme="tactical"] span,
+[data-typo-theme="tactical"] input {
+  font-size: 0.94em;
+}
+
+[data-typo-theme="retro"] .font-display,
+[data-typo-theme="retro"] h1,
+[data-typo-theme="retro"] h2,
+[data-typo-theme="retro"] h3,
+[data-typo-theme="retro"] h4,
+[data-typo-theme="retro"] .cyber-btn {
+  font-size: 0.92em;
+  letter-spacing: 0.08em;
+}
+
+[data-typo-theme="retro"] .font-code,
+[data-typo-theme="retro"] p,
+[data-typo-theme="retro"] span,
+[data-typo-theme="retro"] input {
+  font-size: 0.92em;
+}
+
+[data-typo-theme="mecha"] .font-display,
+[data-typo-theme="mecha"] h1,
+[data-typo-theme="mecha"] h2,
+[data-typo-theme="mecha"] h3,
+[data-typo-theme="mecha"] h4,
+[data-typo-theme="mecha"] .cyber-btn {
+  font-size: 0.88em;
+  letter-spacing: 0.08em;
+}
+
+[data-typo-theme="mecha"] .font-code,
+[data-typo-theme="mecha"] p,
+[data-typo-theme="mecha"] span,
+[data-typo-theme="mecha"] input {
+  font-size: 0.94em;
+}
+
+/* =====================================================================
+   2. SEMANTIC COLOR TOKENS & SCHEMES
+   ===================================================================== */
+:root, [data-color-theme="emerald"] {
+  /* Semantic Tokens for Emerald Mint Theme */
+  --color-primary: #00ff9d;
+  --color-primary-dim: rgba(0, 255, 157, 0.14);
+  --color-primary-glow: rgba(0, 255, 157, 0.45);
+  --color-secondary: #5ce8b0;
+  --color-tertiary: #00c8ff;
+  --color-tertiary-glow: rgba(0, 200, 255, 0.45);
+  --color-muted: #0d4a36;
+  --color-subtle: #4a9f80;
+  --color-body: #89e8c2;
+  --color-danger: #ff4d5a;
+  --color-danger-dim: rgba(255, 77, 90, 0.16);
+  --color-danger-glow: rgba(255, 77, 90, 0.5);
+  --color-bg-void: #020806;
+  --color-bg-panel: #04110c;
+  --color-grid-line: #072219;
+
+  /* Aliases for backwards compatibility */
+  --neon-green: var(--color-primary);
+  --neon-green-dim: var(--color-primary-dim);
+  --neon-green-glow: var(--color-primary-glow);
+  --muted-green: var(--color-muted);
+  --shield-cyan: var(--color-tertiary);
+  --shield-cyan-glow: var(--color-tertiary-glow);
+  --bg-void: var(--color-bg-void);
+  --bg-panel: var(--color-bg-panel);
+  --grid-line: var(--color-grid-line);
+}
+
+[data-color-theme="amber"] {
+  /* Semantic Tokens for Solar Amber Theme */
+  --color-primary: #ffb700;
+  --color-primary-dim: rgba(255, 183, 0, 0.14);
+  --color-primary-glow: rgba(255, 183, 0, 0.45);
+  --color-secondary: #ffe099;
+  --color-tertiary: #ff6b00;
+  --color-tertiary-glow: rgba(255, 107, 0, 0.45);
+  --color-muted: #4a380d;
+  --color-subtle: #9f7d4a;
+  --color-body: #ffd36f;
+  --color-danger: #ff4d5a;
+  --color-danger-dim: rgba(255, 77, 90, 0.16);
+  --color-danger-glow: rgba(255, 77, 90, 0.5);
+  --color-bg-void: #080602;
+  --color-bg-panel: #140e04;
+  --color-grid-line: #221807;
+
+  /* Aliases */
+  --neon-green: var(--color-primary);
+  --neon-green-dim: var(--color-primary-dim);
+  --neon-green-glow: var(--color-primary-glow);
+  --muted-green: var(--color-muted);
+  --shield-cyan: var(--color-tertiary);
+  --shield-cyan-glow: var(--color-tertiary-glow);
+  --bg-void: var(--color-bg-void);
+  --bg-panel: var(--color-bg-panel);
+  --grid-line: var(--color-grid-line);
+}
+
+[data-color-theme="cyan"] {
+  /* Semantic Tokens for Shield Cyan Theme */
+  --color-primary: #00c8ff;
+  --color-primary-dim: rgba(0, 200, 255, 0.14);
+  --color-primary-glow: rgba(0, 200, 255, 0.45);
+  --color-secondary: #99ebff;
+  --color-tertiary: #b05cff;
+  --color-tertiary-glow: rgba(176, 92, 255, 0.45);
+  --color-muted: #0d384a;
+  --color-subtle: #4a7d9f;
+  --color-body: #6fe1ff;
+  --color-danger: #ff4d5a;
+  --color-danger-dim: rgba(255, 77, 90, 0.16);
+  --color-danger-glow: rgba(255, 77, 90, 0.5);
+  --color-bg-void: #020608;
+  --color-bg-panel: #040e14;
+  --color-grid-line: #071b22;
+
+  /* Aliases */
+  --neon-green: var(--color-primary);
+  --neon-green-dim: var(--color-primary-dim);
+  --neon-green-glow: var(--color-primary-glow);
+  --muted-green: var(--color-muted);
+  --shield-cyan: var(--color-tertiary);
+  --shield-cyan-glow: var(--color-tertiary-glow);
+  --bg-void: var(--color-bg-void);
+  --bg-panel: var(--color-bg-panel);
+  --grid-line: var(--color-grid-line);
+}
+
+/* =====================================================================
+   3. GLOBAL BASE STYLES
+   ===================================================================== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg-void);
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  background-image:
+    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
+  background-size: 1.75rem 1.75rem;
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Headings & Lists */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-primary);
+  font-family: var(--font-display);
+}
+
+li, ul, ol {
+  color: inherit;
+}
+
+p {
+  color: var(--color-body);
+}
+
+a {
+  color: inherit;
+}
+
+/* WebKit Date & Time Input Tight Spacing & Theme Color Fixes */
+input[type="date"]::-webkit-datetime-edit,
+input[type="time"]::-webkit-datetime-edit {
+  padding: 0;
+  color: var(--color-primary);
+}
+
+input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+input[type="time"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+input[type="date"]::-webkit-datetime-edit-text,
+input[type="time"]::-webkit-datetime-edit-text {
+  color: var(--color-subtle);
+  padding: 0 0.15em;
+}
+
+input[type="date"]::-webkit-datetime-edit-month-field,
+input[type="date"]::-webkit-datetime-edit-day-field,
+input[type="date"]::-webkit-datetime-edit-year-field,
+input[type="time"]::-webkit-datetime-edit-hour-field,
+input[type="time"]::-webkit-datetime-edit-minute-field,
+input[type="time"]::-webkit-datetime-edit-ampm-field {
+  color: var(--color-primary);
+  background: transparent;
+  font-family: var(--font-mono);
+}
+
+input[type="date"]::-webkit-datetime-edit-month-field:focus,
+input[type="date"]::-webkit-datetime-edit-day-field:focus,
+input[type="date"]::-webkit-datetime-edit-year-field:focus,
+input[type="time"]::-webkit-datetime-edit-hour-field:focus,
+input[type="time"]::-webkit-datetime-edit-minute-field:focus,
+input[type="time"]::-webkit-datetime-edit-ampm-field:focus {
+  background-color: var(--color-primary-dim);
+  color: var(--color-primary);
+  outline: none;
+}
+
+/* WebKit Native Calendar & Time Picker Indicator Hue Filters */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  display: block;
+  cursor: pointer;
+  border-radius: 2px;
+  opacity: 0.9;
+  transition: all 0.15s ease;
+}
+
+[data-color-theme="emerald"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-color-theme="emerald"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(72%) sepia(85%) saturate(800%) hue-rotate(100deg) brightness(110%);
+}
+
+[data-color-theme="amber"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-color-theme="amber"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(75%) sepia(90%) saturate(1000%) hue-rotate(5deg) brightness(110%);
+}
+
+[data-color-theme="cyan"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-color-theme="cyan"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(70%) sepia(90%) saturate(1000%) hue-rotate(160deg) brightness(110%);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Scanline Overlay */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.22) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.45;
+}
+
+/* Vignette for depth */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 998;
+  background: radial-gradient(circle at center, transparent 50%, rgba(1, 5, 3, 0.75) 100%);
+}
+
+.font-display { font-family: var(--font-display); }
+.font-code { font-family: var(--font-mono); }
+
+/* Glow Text Helpers */
+.text-glow { text-shadow: 0 0 0.5rem var(--color-primary-glow); }
+.text-glow-tertiary { text-shadow: 0 0 0.5rem var(--color-tertiary-glow); }
+.text-glow-red { text-shadow: 0 0 0.5rem var(--color-danger-glow); }
+.text-glow-cyan { text-shadow: 0 0 0.5rem var(--color-tertiary-glow); }
+
+/* Dynamic Theme Accent Text Helpers */
+.text-theme-secondary { color: var(--color-secondary); }
+.text-theme-subtle { color: var(--color-subtle); }
+.text-theme-body { color: var(--color-body); }
+.text-theme-tertiary { color: var(--color-tertiary); }
+
+/* =====================================================================
+   4. CHAMFERED GEOMETRY (CLIP-PATH) UTILITIES
+   ===================================================================== */
+.chamfer-sm {
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.chamfer-md {
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+.chamfer-lg {
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+}
+
+.chamfer-tr-bl {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+/* HUD Panels */
+.hud-panel {
+  position: relative;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-muted);
+  box-shadow: inset 0 0 1.5rem var(--color-primary-dim);
+}
+
+.hud-panel-bright {
+  position: relative;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-primary);
+  box-shadow: 0 0 0.875rem var(--color-primary-dim), inset 0 0 1.125rem var(--color-primary-dim);
+}
+
+.hud-panel-red {
+  position: relative;
+  background: rgba(20, 6, 8, 0.9);
+  border: 1.5px solid var(--color-danger);
+  box-shadow: 0 0 1.125rem rgba(255, 77, 90, 0.18), inset 0 0 1.125rem rgba(255, 77, 90, 0.08);
+}
+
+/* Corner Accents */
+.corner-ticks::before,
+.corner-ticks::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+.corner-ticks::before {
+  top: -1px; left: -1px;
+  border-top: 2px solid var(--color-primary);
+  border-left: 2px solid var(--color-primary);
+}
+.corner-ticks::after {
+  bottom: -1px; right: -1px;
+  border-bottom: 2px solid var(--color-primary);
+  border-right: 2px solid var(--color-primary);
+}
+
+/* Scanline Hatch Fill */
+.hatch-green {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-primary-dim),
+    var(--color-primary-dim) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+
+.hatch-red {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 77, 90, 0.2),
+    rgba(255, 77, 90, 0.2) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+
+.bar-stripe-overlay {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.22) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+}
+
+/* =====================================================================
+   5. CYBER BUTTONS
+   ===================================================================== */
+.cyber-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.65em 1.75em;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 150ms ease;
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.cyber-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.cyber-btn-primary {
+  background-color: var(--color-primary-dim);
+  background-image: repeating-linear-gradient(
+    0deg,
+    var(--color-primary-dim) 0px,
+    var(--color-primary-dim) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  box-shadow: 0 0 0.875rem var(--color-primary-glow);
+}
+.cyber-btn-primary:hover {
+  background-color: var(--color-primary);
+  color: var(--color-bg-void);
+  box-shadow: 0 0 1.375rem var(--color-primary-glow);
+  transform: translateY(-1px);
+}
+
+.cyber-btn-secondary {
+  border-color: var(--color-muted);
+  color: var(--color-secondary);
+  background: var(--color-bg-panel);
+}
+.cyber-btn-secondary:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 0.75rem var(--color-primary-glow);
+}
+
+.cyber-btn-outline {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: transparent;
+}
+.cyber-btn-outline:hover {
+  background-color: var(--color-primary-dim);
+  box-shadow: 0 0 0.875rem var(--color-primary-glow);
+}
+
+.cyber-btn-danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background-color: rgba(255, 77, 90, 0.1);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 77, 90, 0.12) 0px,
+    rgba(255, 77, 90, 0.12) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+.cyber-btn-danger:hover {
+  background-color: var(--color-danger);
+  color: var(--color-bg-void);
+  box-shadow: 0 0 1.25rem rgba(255, 77, 90, 0.55);
+}
+
+.cyber-btn-ghost {
+  border-color: transparent;
+  color: var(--color-secondary);
+  background: transparent;
+}
+.cyber-btn-ghost:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+
+/* Custom Range Sliders */
+input[type="range"].cyber-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--color-muted);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"].cyber-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 18px;
+  background: var(--color-primary);
+  border: 1px solid var(--color-bg-void);
+  box-shadow: 0 0 8px var(--color-primary-glow);
+  clip-path: polygon(25% 0, 100% 0, 75% 100%, 0 100%);
+}
+input[type="range"].cyber-slider.red::-webkit-slider-thumb {
+  background: var(--color-danger);
+  box-shadow: 0 0 8px var(--color-danger-glow);
+}
+input[type="range"].cyber-slider.cyan::-webkit-slider-thumb {
+  background: var(--color-tertiary);
+  box-shadow: 0 0 8px var(--color-tertiary-glow);
+}
+
+/* Diagonal Segmented Energy Bar */
+.energy-segment {
+  width: 1.375rem;
+  height: 0.875rem;
+  transform: skewX(-24deg);
+  border: 1px solid var(--color-muted);
+  background: var(--color-primary-dim);
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+.energy-segment.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0.625rem var(--color-primary-glow);
+}
+
+/* ANIMATIONS & TRANSITIONS */
+@keyframes radarSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.radar-sweep {
+  animation: radarSweep 4.5s linear infinite;
+  transform-origin: center center;
+}
+
+@keyframes fadeSmooth {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.fade-smooth {
+  animation: fadeSmooth 1.8s ease-in-out infinite;
+}
+
+@keyframes pulseRed {
+  0%, 100% { box-shadow: 0 0 0.75rem rgba(255, 77, 90, 0.25), inset 0 0 0.875rem rgba(255, 77, 90, 0.1); }
+  50% { box-shadow: 0 0 1.5rem rgba(255, 77, 90, 0.55), inset 0 0 1.25rem rgba(255, 77, 90, 0.2); }
+}
+.alert-pulse {
+  animation: pulseRed 2s ease-in-out infinite;
+}
+
+/* Hotbar Slot */
+.hotbar-slot {
+  position: relative;
+  width: 3.625rem;
+  height: 3.625rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-muted);
+  color: var(--color-secondary);
+  cursor: pointer;
+  transition: all 150ms ease;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.hotbar-slot:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+.hotbar-slot.active {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+  box-shadow: 0 0 1rem var(--color-primary-glow), inset 0 0 0.75rem var(--color-primary-dim);
+}
+.hotbar-bracket {
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.hotbar-slot.active .hotbar-bracket {
+  opacity: 1;
+}
+
+/* Accordion Transition */
+.collapse-transition-enter-active,
+.collapse-transition-leave-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  max-height: 500px;
+  opacity: 1;
+  overflow: hidden;
+}
+.collapse-transition-enter-from,
+.collapse-transition-leave-to {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-muted);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+/* xterm.js Terminal Viewport Custom Scrollbar */
+.xterm-viewport::-webkit-scrollbar {
+  width: 8px !important;
+}
+.xterm-viewport::-webkit-scrollbar-track {
+  background: var(--color-bg-void) !important;
+}
+.xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--color-muted) !important;
+  border-radius: 4px;
+}
+.xterm-viewport::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary) !important;
+}
+
+/* Page Transitions */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.slide-down-enter-from {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.slide-down-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
