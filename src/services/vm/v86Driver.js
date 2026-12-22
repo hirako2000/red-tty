@@ -57,7 +57,7 @@ export class V86VMDriver {
           root: {
             type: 'dir',
             children: {
-              'flag.txt': { type: 'file', content: 'FLAG{p3rim3t3r_d1scov3ry_b2a79}\n' },
+              'flag.txt': { type: 'file', content: 'find the flag!\n' },
               'notes.txt': { type: 'file', content: 'Target host suspected at 10.10.1.20.\nCheck exposed HTTP debug endpoint on port 8080.\n' },
               'tools': {
                 type: 'dir',
@@ -253,13 +253,6 @@ export class V86VMDriver {
             disable_mouse: true,
           });
 
-          this.emulator.add_listener('serial0-output-byte', (byte) => {
-            const char = String.fromCharCode(byte);
-            if (this.onSerialOutput) {
-              this.onSerialOutput(char);
-            }
-          });
-
           this.emulator.add_listener('net0-send', (data) => {
             networkSwitch.routeFrame(this.id, data);
           });
@@ -286,7 +279,7 @@ export class V86VMDriver {
           const banner = `\r\n\x1b[32m[+] Attacker Linux kernel 6.1.0-kali-amd64 #1 SMP PREEMPT\x1b[0m\r\n\x1b[32m[+] Network interface eth0 configured at ${this.ip}/24\x1b[0m\r\n\x1b[33m[+] Interactive Linux shell ready. Press Tab for autocomplete.\x1b[0m\r\n\r\n${this.getPrompt()}`;
           this.onSerialOutput(banner);
         }
-      }, 600);
+      }, 200);
     } catch (err) {
       logger.error(`[VM:${this.id}]`, 'Failed to initialize VM instance', err);
       vmStore.setNodeError(this.id, err.message || 'WASM VM initialization error');
@@ -314,14 +307,6 @@ export class V86VMDriver {
     const cmd = (rawCmd || '').trim();
     if (cmd) this.history.push(cmd);
     logger.info(`[VM:${this.id}]`, `Exec PTY command: "${cmd}"`);
-
-    if (this.emulator) {
-      try {
-        this.emulator.serial0_send(cmd + '\n');
-      } catch (e) {
-        logger.warn(`[VM:${this.id}]`, 'v86 serial0_send warning', e);
-      }
-    }
 
     if (!cmd) return `\r\n${this.getPrompt()}`;
 

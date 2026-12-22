@@ -212,6 +212,12 @@ const handleResize = () => {
   }
 };
 
+const writeStream = (chunk) => {
+  if (term && chunk) {
+    term.write(chunk);
+  }
+};
+
 const writeCommand = (cmdText, executeImmediately = true) => {
   if (!term) return;
   const cleanCmd = (cmdText || '').trim();
@@ -237,10 +243,12 @@ const writeCommand = (cmdText, executeImmediately = true) => {
 };
 
 const clearTerminal = () => {
-  if (term) {
-    term.clear();
-    term.write(getPrompt());
-  }
+  if (!term) return;
+  inputBuffer = '';
+  historyIndex = -1;
+  tabCount = 0;
+  term.write('\x1b[2J\x1b[H');
+  term.write(getPrompt());
 };
 
 const scrollToTop = () => {
@@ -275,6 +283,7 @@ onBeforeUnmount(() => {
 });
 
 defineExpose({
+  writeStream,
   writeCommand,
   clearTerminal,
 });
@@ -287,7 +296,7 @@ defineExpose({
       <div class="flex items-center gap-2">
         <TerminalIcon class="w-4 h-4 shrink-0" />
         <span class="tracking-wider uppercase">ATTACKER CONSOLE // root@attacker-1</span>
-        <span class="px-2 py-0.5 border border-[var(--color-primary)] bg-[var(--color-bg-void)] text-[10px] chamfer-sm">
+        <span class="px-2.5 py-0.5 border border-[var(--color-primary)] bg-[var(--color-bg-void)] text-[10px] chamfer-sm">
           {{ vmStore.nodes['attacker-1']?.status?.toUpperCase() || 'READY' }}
         </span>
       </div>

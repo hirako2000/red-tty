@@ -35,9 +35,11 @@ onMounted(async () => {
   const levelDef = getLevelById('level-01');
   await levelStore.initLevel(levelDef);
 
-  // Boot WASM Linux nodes
+  // Boot WASM Linux nodes with serial output stream wired to terminal
   await vmManager.bootLevelNodes(levelDef, (serialChunk) => {
-    // Stream serial output byte/chunk if emitted by VM
+    if (terminalRef.value && terminalRef.value.writeStream) {
+      terminalRef.value.writeStream(serialChunk);
+    }
   });
 });
 
@@ -56,7 +58,11 @@ const handleConfirmReset = async () => {
   isResetModalOpen.value = false;
   await levelStore.resetLevel();
   const levelDef = getLevelById('level-01');
-  await vmManager.bootLevelNodes(levelDef);
+  await vmManager.bootLevelNodes(levelDef, (serialChunk) => {
+    if (terminalRef.value && terminalRef.value.writeStream) {
+      terminalRef.value.writeStream(serialChunk);
+    }
+  });
   if (terminalRef.value) {
     terminalRef.value.clearTerminal();
   }
