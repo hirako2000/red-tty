@@ -1,11 +1,23 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { levelStore } from '@/stores/levelStore.js';
 import { uiStore } from '@/stores/uiStore.js';
-import { Target, Flag, CheckCircle, ShieldAlert, Award, ArrowRight } from '@lucide/vue';
+import { Target, Flag, CheckCircle, ShieldAlert, Award } from '@lucide/vue';
 import Button from '@/components/Button.vue';
 
-const flagInput = ref('');
+const flagInput = ref(levelStore.submittedFlag || '');
+
+onMounted(() => {
+  if (levelStore.submittedFlag) {
+    flagInput.value = levelStore.submittedFlag;
+  }
+});
+
+watch(() => levelStore.submittedFlag, (newFlag) => {
+  if (newFlag) {
+    flagInput.value = newFlag;
+  }
+});
 
 const handleSubmit = async () => {
   if (!flagInput.value.trim()) return;

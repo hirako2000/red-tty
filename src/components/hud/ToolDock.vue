@@ -8,11 +8,11 @@ const emit = defineEmits(['execute-command']);
 
 const tools = [
   { id: 'ping', label: 'ping 10.10.1.20', toolKey: 'ping', cmd: 'ping -c 2 10.10.1.20', desc: 'Recon host liveness' },
-  { id: 'curl-banner', label: 'curl -i 10.10.1.20:8080', toolKey: 'curl', cmd: 'curl -i http://10.10.1.20:8080/', desc: 'Inspect HTTP banner' },
-  { id: 'curl-flag', label: 'curl 10.10.1.20:8080/flag', toolKey: 'curl', cmd: 'curl http://10.10.1.20:8080/flag', desc: 'Retrieve /root/flag.txt' },
-  { id: 'nc', label: 'nc 10.10.1.20 8080', toolKey: 'nc', cmd: 'nc 10.10.1.20 8080', desc: 'Raw TCP probe' },
+  { id: 'curl-banner', label: 'curl -i 10.10.1.20:8080', toolKey: 'curl', cmd: 'curl -i http://10.10.1.20:8080/', desc: 'Inspect HTTP banner & routes' },
+  { id: 'curl-status', label: 'curl 10.10.1.20:8080/status', toolKey: 'curl', cmd: 'curl http://10.10.1.20:8080/status', desc: 'Query status route' },
+  { id: 'nc', label: 'nc 10.10.1.20 8080', toolKey: 'nc', cmd: 'nc 10.10.1.20 8080', desc: 'Raw TCP socket probe' },
+  { id: 'nmap', label: 'nmap 10.10.1.20', toolKey: null, cmd: 'nmap 10.10.1.20', desc: 'Scan target open ports' },
   { id: 'id', label: 'id', toolKey: null, cmd: 'id', desc: 'Check current user' },
-  { id: 'cat', label: 'cat /etc/passwd', toolKey: null, cmd: 'cat /etc/passwd', desc: 'Inspect system files' },
 ];
 
 const runCommand = (cmd) => {

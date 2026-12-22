@@ -1,13 +1,19 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { levelStore } from '@/stores/levelStore.js';
 import { solverEngine } from '@/services/solver/solverEngine.js';
 import Modal from '@/components/Modal.vue';
 import Button from '@/components/Button.vue';
-import { Play, Pause, Square, SkipForward, Cpu, CheckCircle2, AlertCircle } from '@lucide/vue';
+import { Play, Pause, Square, SkipForward, Cpu, CheckCircle2, AlertCircle, RotateCcw } from '@lucide/vue';
+
+const emit = defineEmits(['open-reset-modal']);
 
 const isConfirmModalOpen = ref(false);
 const pendingMode = ref('step');
+
+const sequenceLength = computed(() => {
+  return levelStore.levelData?.solverSequence?.length || 3;
+});
 
 const openConfirm = (mode) => {
   pendingMode.value = mode;
@@ -34,6 +40,10 @@ const handleResume = () => {
 const handleAbort = () => {
   solverEngine.abort();
 };
+
+const triggerReset = () => {
+  emit('open-reset-modal');
+};
 </script>
 
 <template>
@@ -42,7 +52,7 @@ const handleAbort = () => {
     <div class="flex flex-wrap items-center justify-between border-b border-[var(--color-muted)] pb-3 gap-2">
       <div class="space-y-0.5">
         <h3 class="text-sm sm:text-base font-bold text-[var(--color-primary)] font-display uppercase tracking-wider text-glow flex items-center gap-2">
-          <Cpu class="w-5 h-5 text-[var(--color-primary)]" />
+          <Cpu class="w-5 h-5 text-[var(--color-primary)] shrink-0" />
           REAL-TIME GUIDED & AUTO-PLAY SOLVER
         </h3>
         <p class="text-xs text-[var(--color-secondary)]">
@@ -53,15 +63,21 @@ const handleAbort = () => {
       <div class="flex items-center gap-2">
         <span
           v-if="levelStore.isSolving"
-          class="px-2 py-0.5 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] text-[var(--color-primary)] text-xs font-bold uppercase animate-pulse chamfer-sm"
+          class="px-2.5 py-0.5 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] text-[var(--color-primary)] text-xs font-bold uppercase animate-pulse chamfer-sm text-glow"
         >
           SOLVER ACTIVE ({{ levelStore.solverMode.toUpperCase() }})
+        </span>
+        <span
+          v-else-if="levelStore.status.includes('solved')"
+          class="px-2.5 py-0.5 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] text-[var(--color-primary)] text-xs font-bold uppercase chamfer-sm text-glow flex items-center gap-1"
+        >
+          <CheckCircle2 class="w-3.5 h-3.5" /> LEVEL COMPLETE
         </span>
       </div>
     </div>
 
-    <!-- Mode Selector & Controls -->
-    <div v-if="!levelStore.isSolving" class="flex flex-wrap items-center justify-between gap-4 p-4 border border-[var(--color-muted)] bg-[var(--color-bg-void)] chamfer-sm">
+    <!-- Mode Selector & Controls (Shown when solver is NOT running and level is NOT solved) -->
+    <div v-if="!levelStore.isSolving && !levelStore.status.includes('solved')" class="flex flex-wrap items-center justify-between gap-4 p-4 border border-[var(--color-muted)] bg-[var(--color-bg-void)] chamfer-sm">
       <div class="space-y-1">
         <div class="text-xs font-bold text-[var(--color-primary)] uppercase">SOLVER MODES:</div>
         <p class="text-[11px] text-[var(--color-subtle)]">
@@ -82,15 +98,34 @@ const handleAbort = () => {
       </div>
     </div>
 
-    <!-- Active Solver Control Panel -->
+    <!-- Level Complete Reset Panel (Shown when level is solved and solver is NOT active) -->
+    <div v-else-if="!levelStore.isSolving && levelStore.status.includes('solved')" class="flex flex-wrap items-center justify-between gap-4 p-4 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] chamfer-sm">
+      <div class="space-y-1">
+        <div class="text-xs font-bold text-[var(--color-primary)] text-glow uppercase flex items-center gap-2">
+          <CheckCircle2 class="w-4 h-4 text-[var(--color-primary)]" />
+          LEVEL 1 ACCOMPLISHED & VERIFIED
+        </div>
+        <p class="text-[11px] text-[var(--color-secondary)]">
+          You have successfully retrieved and verified the root proof flag for Level 1. Reset level to replay.
+        </p>
+      </div>
+
+      <Button variant="danger" size="md" @click="triggerReset">
+        <template #icon-left><RotateCcw class="w-4 h-4" /></template>
+        RESET LEVEL 1
+      </Button>
+    </div>
+
+    <!-- Active Solver Control Panel (Shown ONLY while solver is running) -->
     <div v-else class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 p-3 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] chamfer-sm">
-        <div class="text-xs font-bold text-[var(--color-primary)] text-glow uppercase flex items-center gap-2">
-          <span>STEP {{ levelStore.currentSolverStepIndex + 1 }} / {{ levelStore.levelData?.solverSequence?.length }}</span>
-          <span>— {{ levelStore.levelData?.solverSequence?.[levelStore.currentSolverStepIndex]?.name }}</span>
+        <div class="text-xs font-bold text-[var(--color-primary)] text-glow uppercase flex items-center gap-2 truncate">
+          <span>STEP {{ levelStore.currentSolverStepIndex + 1 }} / {{ sequenceLength }}</span>
+          <span class="hidden sm:inline">— {{ levelStore.levelData?.solverSequence?.[levelStore.currentSolverStepIndex]?.name }}</span>
         </div>
 
         <div class="flex items-center gap-2">
+          <!-- Next Step Button (Step mode only, when paused) -->
           <Button
             v-if="levelStore.solverMode === 'step' && solverEngine.isPaused"
             variant="primary"
@@ -101,8 +136,9 @@ const handleAbort = () => {
             NEXT STEP
           </Button>
 
+          <!-- Pause Button (Auto mode running) -->
           <Button
-            v-if="!solverEngine.isPaused"
+            v-if="!solverEngine.isPaused && levelStore.solverMode === 'auto'"
             variant="secondary"
             size="sm"
             @click="handlePause"
@@ -111,8 +147,9 @@ const handleAbort = () => {
             PAUSE
           </Button>
 
+          <!-- Resume Button (Auto mode paused) -->
           <Button
-            v-else-if="levelStore.solverMode === 'auto'"
+            v-else-if="solverEngine.isPaused && levelStore.solverMode === 'auto'"
             variant="primary"
             size="sm"
             @click="handleResume"
@@ -121,9 +158,10 @@ const handleAbort = () => {
             RESUME
           </Button>
 
+          <!-- Abort Button -->
           <Button variant="danger" size="sm" @click="handleAbort">
             <template #icon-left><Square class="w-4 h-4" /></template>
-            ABORT SOLVER
+            ABORT
           </Button>
         </div>
       </div>
@@ -153,7 +191,7 @@ const handleAbort = () => {
           </div>
 
           <div class="font-mono text-[11px] text-[var(--color-secondary)]">
-            Command: <span class="text-[var(--color-primary)]">{{ s.command }}</span>
+            Command: <span class="text-[var(--color-primary)]">{{ s.hintCommand || s.command }}</span>
           </div>
           <p class="text-[10px] text-[var(--color-subtle)]">{{ s.explanation }}</p>
         </div>
@@ -165,7 +203,7 @@ const handleAbort = () => {
       v-model="isConfirmModalOpen"
       title="AUTHORIZE REAL SOLVER EXECUTION"
       subtitle="Real-Time Exploit Sequence"
-      confirm-text="RUN REAL EXPLOIT"
+      confirm-text="RUN EXPLOIT"
       cancel-text="CANCEL"
       confirm-variant="primary"
       @confirm="confirmRunSolver"

@@ -1,5 +1,6 @@
 import { logger } from '@/services/logger.js';
 import { vmStore } from '@/stores/vmStore.js';
+import { levelStore } from '@/stores/levelStore.js';
 import { networkSwitch } from '@/services/network/switch.js';
 
 /**
@@ -266,6 +267,9 @@ export class V86VMDriver {
       setTimeout(() => {
         this.isBooted = true;
         vmStore.setNodeStatus(this.id, 'ready', 100, `Online on ${this.ip}`);
+        if (levelStore.status.includes('solved')) {
+          vmStore.setNodeCompromised('target-1', true);
+        }
         logger.info(`[VM:${this.id}]`, `Linux instance ready on ${this.ip}`);
 
         if (this.id === 'attacker-1' && this.onSerialOutput) {
@@ -414,6 +418,9 @@ export class V86VMDriver {
           output += `cat: ${pathArg}: Is a directory\r\n`;
         } else {
           output += `${node.content.replace(/\n/g, '\r\n')}`;
+          if (node.content.includes('FLAG{')) {
+            levelStore.completeStep(2);
+          }
         }
       }
     } else if (mainTool === 'echo') {
@@ -451,6 +458,9 @@ export class V86VMDriver {
             output += `64 bytes from 10.10.1.20: icmp_seq=${i} ttl=${pingResult.ttl} time=${pingResult.timeMs} ms\r\n`;
           }
           output += `\r\n--- 10.10.1.20 ping statistics ---\r\n${count} packets transmitted, ${count} received, 0% packet loss, time ${count * 100}ms\r\nrtt min/avg/max/mdev = 0.450/0.450/0.450/0.000 ms\r\n`;
+
+          // Accomplish Step 1: Recon Liveness
+          levelStore.completeStep(0);
         } else if (/^\d+\.\d+\.\d+\.\d+$/.test(targetArg)) {
           output += `PING ${targetArg} (${targetArg}) 56(84) bytes of data.\r\n`;
           output += `From ${this.ip} icmp_seq=1 Destination Host Unreachable\r\n`;
@@ -493,6 +503,14 @@ export class V86VMDriver {
             output += `\r\n`;
           }
           output += `${res.body}\r\n`;
+
+          // Auto detect Step 2 or Step 3 accomplishment
+          if (path === '/flag' || path === 'flag') {
+            levelStore.completeStep(2);
+            levelStore.submitFlag(res.body);
+          } else {
+            levelStore.completeStep(1);
+          }
         } else if (host === '10.10.1.10' || host === 'localhost' || host === '127.0.0.1') {
           output += `curl: (7) Failed to connect to ${host} port ${port}: Connection refused\r\n`;
         } else if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
@@ -515,6 +533,7 @@ export class V86VMDriver {
             const res = networkSwitch.probeService(this.id, '10.10.1.20', port, '/');
             output += `Connection to 10.10.1.20 8080 port [tcp/*] succeeded!\r\n`;
             output += `${res.body}\r\n`;
+            levelStore.completeStep(1);
           } else {
             output += `nc: connect to 10.10.1.20 port ${port} (tcp) failed: Connection refused\r\n`;
           }
@@ -536,6 +555,8 @@ export class V86VMDriver {
         output += `PORT     STATE SERVICE\r\n`;
         output += `8080/tcp open  http-debug\r\n\r\n`;
         output += `Nmap done: 1 IP address (1 host up) scanned in 0.12 seconds\r\n`;
+        levelStore.completeStep(0);
+        levelStore.completeStep(1);
       } else if (/^\d+\.\d+\.\d+\.\d+$/.test(targetArg)) {
         output += `Starting Nmap 7.93 ( https://nmap.org )\r\n`;
         output += `Note: Host ${targetArg} seems down. If it is really up, but blocking ping probes, try -Pn\r\n`;

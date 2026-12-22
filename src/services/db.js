@@ -50,6 +50,7 @@ export async function getLevelProgress(levelId) {
         levelId,
         status: 'not_started', // 'not_started' | 'in_progress' | 'solved' | 'solved_via_solver'
         unlockedHints: [],
+        completedSteps: [],
         submittedFlag: '',
         solvedAt: null,
         updatedAt: Date.now(),
@@ -61,6 +62,7 @@ export async function getLevelProgress(levelId) {
       levelId,
       status: 'not_started',
       unlockedHints: [],
+      completedSteps: [],
       submittedFlag: '',
       solvedAt: null,
       updatedAt: Date.now(),
@@ -70,6 +72,7 @@ export async function getLevelProgress(levelId) {
 
 /**
  * Saves level progress for a specific level ID.
+ * Sanitizes input objects to plain POJOs to prevent DataCloneError from Vue Reactive Proxies.
  * @param {string} levelId
  * @param {Object} data
  */
@@ -77,12 +80,17 @@ export async function saveLevelProgress(levelId, data) {
   try {
     const db = await getDB();
     const current = (await getLevelProgress(levelId)) || {};
+
+    const plainData = JSON.parse(JSON.stringify(data || {}));
+    const plainCurrent = JSON.parse(JSON.stringify(current || {}));
+
     const updated = {
-      ...current,
-      ...data,
+      ...plainCurrent,
+      ...plainData,
       levelId,
       updatedAt: Date.now(),
     };
+
     await db.put('level_progress', updated);
     logger.info('IDB', `Saved level progress for ${levelId}`, updated);
     return updated;
@@ -105,6 +113,7 @@ export async function resetLevelProgress(levelId) {
       levelId,
       status: 'not_started',
       unlockedHints: [],
+      completedSteps: [],
       submittedFlag: '',
       solvedAt: null,
       updatedAt: Date.now(),
@@ -117,14 +126,16 @@ export async function resetLevelProgress(levelId) {
 
 /**
  * Saves a solver run log to IndexedDB history.
+ * Sanitizes input objects to plain POJOs to prevent DataCloneError.
  * @param {Object} record
  */
 export async function recordSolverRun(record) {
   try {
     const db = await getDB();
+    const plainRecord = JSON.parse(JSON.stringify(record || {}));
     const entry = {
       timestamp: Date.now(),
-      ...record,
+      ...plainRecord,
     };
     const id = await db.add('solver_history', entry);
     logger.info('IDB', `Recorded solver run #${id}`, entry);
@@ -136,14 +147,16 @@ export async function recordSolverRun(record) {
 
 /**
  * Saves a user setting key-value pair.
+ * Sanitizes input values to plain POJOs to prevent DataCloneError.
  * @param {string} key
  * @param {any} value
  */
 export async function saveUserSetting(key, value) {
   try {
     const db = await getDB();
-    await db.put('user_settings', { key, value, updatedAt: Date.now() });
-    logger.debug('IDB', `Saved setting ${key}`, value);
+    const plainValue = JSON.parse(JSON.stringify(value));
+    await db.put('user_settings', { key, value: plainValue, updatedAt: Date.now() });
+    logger.debug('IDB', `Saved setting ${key}`, plainValue);
   } catch (err) {
     logger.error('IDB', `Failed to save setting ${key}`, err);
   }

@@ -4,6 +4,7 @@ import Breadcrumb from '@/components/Breadcrumb.vue';
 import Button from '@/components/Button.vue';
 import Modal from '@/components/Modal.vue';
 import ObjectivePanel from '@/components/hud/ObjectivePanel.vue';
+import MissionStepTracker from '@/components/hud/MissionStepTracker.vue';
 import SolverHUD from '@/components/hud/SolverHUD.vue';
 import NetworkTopologyCanvas from '@/components/canvas/NetworkTopologyCanvas.vue';
 import XtermTerminal from '@/components/terminal/XtermTerminal.vue';
@@ -81,7 +82,7 @@ const handleConfirmReset = async () => {
         <div class="flex items-center gap-3 shrink-0">
           <Button variant="outline" size="sm" @click="uiStore.openLogModal()">
             <template #icon-left><FileText class="w-4 h-4" /></template>
-            SYSTEM LOGS & DEBUG
+            LOGS
           </Button>
 
           <Button variant="danger" size="sm" @click="isResetModalOpen = true">
@@ -98,21 +99,26 @@ const handleConfirmReset = async () => {
         <ObjectivePanel />
       </div>
       <div class="lg:col-span-6">
-        <SolverHUD />
+        <SolverHUD @open-reset-modal="isResetModalOpen = true" />
       </div>
     </section>
 
-    <!-- SECTION 2: VIRTUAL NETWORK TOPOLOGY CANVAS (FULL WIDTH) -->
+    <!-- SECTION 2: MISSION STEP PROGRESSION TRACKER (FULL WIDTH) -->
+    <section class="w-full">
+      <MissionStepTracker />
+    </section>
+
+    <!-- SECTION 3: VIRTUAL NETWORK TOPOLOGY CANVAS (FULL WIDTH) -->
     <section class="w-full">
       <NetworkTopologyCanvas />
     </section>
 
-    <!-- SECTION 3: INTERACTIVE ATTACKER TERMINAL (FULL WIDTH) -->
+    <!-- SECTION 4: INTERACTIVE ATTACKER TERMINAL (FULL WIDTH) -->
     <section class="w-full">
       <XtermTerminal ref="terminalRef" />
     </section>
 
-    <!-- SECTION 4: TOOL DOCK & PROGRESSIVE HINTS -->
+    <!-- SECTION 5: TOOL DOCK & PROGRESSIVE HINTS -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Curated Tool Dock -->
       <div class="lg:col-span-7">
