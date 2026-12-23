@@ -33,8 +33,8 @@ const gameFeatures = [
   {
     icon: Cpu,
     title: 'Real Linux Kernel in WASM',
-    subtitle: 'ZERO SIMULATION',
-    desc: 'Boots real x86 Linux kernel instances inside WebAssembly. Every terminal command executes against real system processes and network interfaces.',
+    subtitle: 'IN-BROWSER EXECUTION',
+    desc: 'Boots real x86 Linux kernel instances inside WebAssembly. Every terminal command executes against real system processes and network interfaces without requiring Docker setup.',
   },
   {
     icon: Wifi,
@@ -109,7 +109,7 @@ const levelSteps = [
         </p>
 
         <p class="font-code text-xs sm:text-sm text-[var(--color-body)] leading-relaxed">
-          Master hands-on offensive security skills inside an in-browser Linux lab. Boot real WebAssembly Linux instances, probe virtual subnets, and execute guided exploit sequences with 100% real execution—no simulated outputs or fake shells.
+          Develop practical offensive security skills inside an in-browser Linux lab. Boot real WebAssembly Linux instances, probe virtual subnets, and execute guided exploit sequences with 100% real execution—zero server setup required.
         </p>
 
         <!-- CTA Buttons -->
@@ -131,7 +131,7 @@ const levelSteps = [
       </div>
 
       <!-- Active Level Telemetry Card -->
-      <div class="hud-panel-bright chamfer-md p-5 space-y-3 min-w-[260px] shrink-0 font-code border-[var(--color-primary)]">
+      <div class="border border-[var(--color-primary)] bg-[var(--color-bg-void)] chamfer-md p-5 space-y-3 min-w-[260px] shrink-0 font-code">
         <div class="flex items-center justify-between border-b border-[var(--color-muted)] pb-2 text-xs font-bold text-[var(--color-primary)] uppercase">
           <span>ACTIVE LAB</span>
           <span class="px-1.5 py-0.5 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] text-[10px] chamfer-sm">LEVEL 0{{ nextLevelNum }}</span>
@@ -139,7 +139,7 @@ const levelSteps = [
 
         <div class="space-y-1.5 text-xs">
           <div class="flex justify-between text-[11px] text-[var(--color-secondary)]">
-            <span>SUBNET:</span> <strong class="text-[var(--color-primary)]">10.10.1.0/24</strong>
+            <span>SUBNET:</span> <strong class="text-[var(--color-primary)] font-mono">10.10.1.0/24</strong>
           </div>
           <div class="flex justify-between text-[11px] text-[var(--color-secondary)]">
             <span>MODE:</span> <strong class="text-[var(--color-primary)]">{{ nextLevelNum === 1 ? 'Subnet Recon' : 'Service Exploitation' }}</strong>
@@ -200,7 +200,7 @@ const levelSteps = [
         <div
           v-for="s in levelSteps"
           :key="s.step"
-          class="hud-panel-bright chamfer-md p-6 space-y-3 relative corner-ticks font-code border-[var(--color-primary)]"
+          class="border border-[var(--color-primary)]/80 bg-[var(--color-bg-void)] chamfer-md p-6 space-y-3 relative corner-ticks font-code"
         >
           <div class="flex items-center justify-between">
             <span class="text-2xl font-bold text-[var(--color-primary)] font-display text-glow">
@@ -215,7 +215,7 @@ const levelSteps = [
             {{ s.title }}
           </h3>
 
-          <div class="p-2.5 border border-[var(--color-muted)] bg-[var(--color-bg-void)] text-xs text-[var(--color-primary)] font-mono chamfer-sm">
+          <div class="p-2.5 border border-[var(--color-muted)] bg-[var(--color-bg-panel)] text-xs text-[var(--color-primary)] font-mono chamfer-sm">
             $ {{ s.command }}
           </div>
 
@@ -227,13 +227,13 @@ const levelSteps = [
     </section>
 
     <!-- FOOTER CTA BANNER -->
-    <section class="hud-panel-bright chamfer-md p-8 sm:p-10 corner-ticks flex flex-col md:flex-row items-center justify-between gap-6">
+    <section class="border border-[var(--color-primary)] bg-[var(--color-bg-void)] chamfer-md p-8 sm:p-10 corner-ticks flex flex-col md:flex-row items-center justify-between gap-6 font-code">
       <div class="space-y-2 text-center md:text-left max-w-2xl">
         <h3 class="text-2xl sm:text-3xl tracking-[0.18em] uppercase font-bold text-[var(--color-primary)] text-glow font-display">
           READY TO START LEVEL {{ nextLevelNum }}?
         </h3>
         <p class="font-code text-xs sm:text-sm text-[var(--color-secondary)]">
-          Launch your interactive terminal, sweep the 10.10.1.0/24 subnet, and master hands-on offensive security.
+          Launch your interactive terminal, sweep the 10.10.1.0/24 subnet, and grasp hands-on offensive security concepts.
         </p>
       </div>
 

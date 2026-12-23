@@ -61,7 +61,7 @@ const triggerInfo = (toolKey) => {
       <div
         v-for="t in tools"
         :key="t.id"
-        class="hud-panel chamfer-sm p-3 flex flex-col justify-between space-y-2 hover:border-[var(--color-primary)] transition group"
+        class="border border-[var(--color-muted)] bg-[var(--color-bg-void)] chamfer-sm p-3 flex flex-col justify-between space-y-2 hover:border-[var(--color-primary)] transition group"
       >
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold text-[var(--color-primary)] font-mono flex items-center gap-1.5 min-w-0">

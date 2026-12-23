@@ -74,7 +74,7 @@ const isStepActive = (idx) => {
           :class="[
             'p-3.5 chamfer-sm transition-all duration-200 space-y-1.5',
             isStepDone(idx)
-              ? 'border border-[var(--color-primary)] bg-[var(--color-primary-dim)] shadow-[0_0_12px_var(--color-primary-dim)]'
+              ? 'border border-[var(--color-primary)]/80 bg-[var(--color-bg-void)] shadow-[0_0_10px_var(--color-primary-dim)]'
               : 'border border-slate-800 bg-slate-900/60',
           ]"
         >

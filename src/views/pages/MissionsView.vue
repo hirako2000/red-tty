@@ -56,9 +56,9 @@ const filteredLevels = computed(() => {
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <router-link to="/playground/level-1">
+          <router-link to="/playground">
             <Button variant="primary" size="md">
-              LAUNCH LEVEL 1 PLAYGROUND
+              LAUNCH PLAYGROUND
               <template #icon-right><ArrowRight class="w-4 h-4" /></template>
             </Button>
           </router-link>
@@ -67,7 +67,7 @@ const filteredLevels = computed(() => {
     </div>
 
     <!-- Category Filter Bar -->
-    <div class="hud-panel chamfer-md p-4 space-y-3">
+    <div class="border border-[var(--color-muted)] bg-[var(--color-bg-void)] chamfer-md p-4 space-y-3">
       <div class="flex items-center justify-between text-xs font-bold text-[var(--color-subtle)] uppercase">
         <span class="flex items-center gap-2">
           <Filter class="w-4 h-4 text-[var(--color-primary)]" />
@@ -101,22 +101,16 @@ const filteredLevels = computed(() => {
         :key="level.levelId"
         class="space-y-6"
       >
-        <!-- Level Header -->
+        <!-- Level Header (hud-panel-bright with clean non-repetitive status badge) -->
         <div class="hud-panel-bright chamfer-md p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-[var(--color-primary)]">
-          <div class="space-y-1">
+          <div class="space-y-2">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] text-[var(--color-primary)] text-xs font-bold uppercase chamfer-sm">
-                LEVEL {{ level.levelNumber }}
-              </span>
-              <span class="px-2 py-0.5 border border-[var(--color-muted)] bg-[var(--color-bg-void)] text-[var(--color-subtle)] text-xs font-bold uppercase chamfer-sm">
-                SUBNET: {{ level.subnet }}
-              </span>
               <span
                 :class="[
-                  'px-2 py-0.5 text-xs font-bold uppercase chamfer-sm border',
+                  'px-2.5 py-0.5 text-xs font-bold uppercase chamfer-sm border',
                   level.status === 'PLAYABLE'
                     ? 'bg-[var(--color-primary-dim)] text-[var(--color-primary)] border-[var(--color-primary)] text-glow'
-                    : 'bg-[var(--color-bg-void)] text-[var(--color-subtle)] border-[var(--color-muted)]',
+                    : 'bg-[var(--color-bg-panel)] text-[var(--color-subtle)] border-[var(--color-muted)]',
                 ]"
               >
                 {{ level.status }}
@@ -147,14 +141,14 @@ const filteredLevels = computed(() => {
           <div
             v-for="mission in level.missions"
             :key="mission.id"
-            class="hud-panel chamfer-md p-5 space-y-3 flex flex-col justify-between hover:border-[var(--color-primary)] transition relative group"
+            class="border border-[var(--color-muted)] bg-[var(--color-bg-void)] chamfer-md p-5 space-y-3 flex flex-col justify-between hover:border-[var(--color-primary)] transition relative group"
           >
             <div class="space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-[var(--color-primary)] uppercase">
                   MISSION {{ mission.number }}
                 </span>
-                <span class="px-2 py-0.5 border border-[var(--color-muted)] bg-[var(--color-bg-void)] text-[10px] text-[var(--color-secondary)] uppercase font-bold chamfer-sm">
+                <span class="px-2 py-0.5 border border-[var(--color-muted)] bg-[var(--color-bg-panel)] text-[10px] text-[var(--color-secondary)] uppercase font-bold chamfer-sm">
                   [{{ mission.category }}]
                 </span>
               </div>
@@ -163,7 +157,7 @@ const filteredLevels = computed(() => {
                 {{ mission.title }}
               </h3>
 
-              <div class="p-2 border border-[var(--color-muted)] bg-[var(--color-bg-void)] text-[11px] text-[var(--color-primary)] font-mono chamfer-sm truncate">
+              <div class="p-2 border border-[var(--color-muted)] bg-[var(--color-bg-panel)] text-[11px] text-[var(--color-primary)] font-mono chamfer-sm truncate">
                 $ {{ mission.command }}
               </div>
 
@@ -187,7 +181,7 @@ const filteredLevels = computed(() => {
                 STATUS: {{ mission.status }}
               </span>
 
-              <router-link v-if="mission.status === 'PLAYABLE'" to="/playground/level-1">
+              <router-link v-if="mission.status === 'PLAYABLE'" :to="level.playableUrl">
                 <Button variant="primary" size="sm">
                   LAUNCH
                   <template #icon-right><ArrowRight class="w-3.5 h-3.5" /></template>

@@ -43,7 +43,7 @@ defineProps({
     </div>
 
     <!-- Objective Summary -->
-    <div class="hud-panel chamfer-sm p-4 text-xs text-[var(--color-body)] leading-relaxed space-y-2">
+    <div class="border border-[var(--color-muted)] bg-[var(--color-bg-void)] chamfer-sm p-4 text-xs text-[var(--color-body)] leading-relaxed space-y-2">
       <div class="font-bold text-[var(--color-primary)] uppercase tracking-wider">// MISSION GOAL</div>
       <p>{{ summary || levelStore.levelData?.objective?.summary }}</p>
 

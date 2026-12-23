@@ -110,7 +110,7 @@ const triggerReset = () => {
     </div>
 
     <!-- Level Complete Reset Panel (Shown when level is solved and solver is NOT active) -->
-    <div v-else-if="!levelStore.isSolving && levelStore.status.includes('solved')" class="flex flex-wrap items-center justify-between gap-4 p-4 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] chamfer-sm">
+    <div v-else-if="!levelStore.isSolving && levelStore.status.includes('solved')" class="flex flex-wrap items-center justify-between gap-4 p-4 border border-[var(--color-primary)] bg-[var(--color-bg-void)] chamfer-sm">
       <div class="space-y-1">
         <div class="text-xs font-bold text-[var(--color-primary)] text-glow uppercase flex items-center gap-2">
           <CheckCircle2 class="w-4 h-4 text-[var(--color-primary)]" />
@@ -129,7 +129,7 @@ const triggerReset = () => {
 
     <!-- Active Solver Control Panel (Shown ONLY while solver is running) -->
     <div v-else class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 p-3 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] chamfer-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-3 border border-[var(--color-primary)] bg-[var(--color-bg-void)] chamfer-sm">
         <div class="text-xs font-bold text-[var(--color-primary)] text-glow uppercase flex items-center gap-2 truncate">
           <span>STEP {{ levelStore.currentSolverStepIndex + 1 }} / {{ sequenceLength }}</span>
           <span class="hidden sm:inline">— {{ levelStore.levelData?.solverSequence?.[levelStore.currentSolverStepIndex]?.name }}</span>
@@ -185,7 +185,7 @@ const triggerReset = () => {
           :class="[
             'p-3 border chamfer-sm text-xs space-y-1 transition-all',
             idx === levelStore.currentSolverStepIndex
-              ? 'border-[var(--color-primary)] bg-[var(--color-bg-panel)] shadow-[0_0_10px_var(--color-primary-dim)]'
+              ? 'border-[var(--color-primary)] bg-[var(--color-bg-void)] shadow-[0_0_10px_var(--color-primary-dim)]'
               : idx < levelStore.currentSolverStepIndex
               ? 'border-[var(--color-muted)] bg-[var(--color-bg-void)] opacity-80'
               : 'border-[var(--color-muted)] bg-[var(--color-bg-void)] opacity-40',

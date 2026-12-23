@@ -29,8 +29,8 @@ const gamePillars = [
   {
     icon: Cpu,
     title: 'Real WASM Linux Execution',
-    subtitle: 'ZERO SIMULATION',
-    desc: 'Every machine in the playground is a real Linux kernel instance running in the browser via WebAssembly (v86). No scripted fake outputs or mocked responses.',
+    subtitle: 'IN-BROWSER KERNEL',
+    desc: 'Every node runs a real Linux kernel instance in WebAssembly (v86) directly inside your browser without requiring local Docker container setups or remote VPN tunnels.',
   },
   {
     icon: Wifi,
@@ -82,24 +82,29 @@ const gamePillars = [
 
     <!-- Mission Statement Section -->
     <section class="space-y-6">
-      <Card title="MISSION STATEMENT & GAME PHILOSOPHY" subtitle="EDUCATIONAL SCOPE #0451" :bright="true">
-        <template #media>
-          <div class="flex justify-end mb-2">
-            <Info
-              title="PLAYGROUND PHILOSOPHY"
-              text="The Red-Teaming Playground provides authentic, zero-simulation offensive cybersecurity training inside WebAssembly Linux environments."
-            />
+      <div class="border border-[var(--color-primary)] bg-[var(--color-bg-void)] chamfer-md p-6 space-y-4 font-code">
+        <div class="flex items-center justify-between border-b border-[var(--color-muted)] pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-[var(--color-primary)] font-display uppercase tracking-wider text-glow">
+              MISSION STATEMENT & GAME PHILOSOPHY
+            </h2>
+            <p class="text-xs text-[var(--color-secondary)]">// EDUCATIONAL SCOPE #0451</p>
           </div>
-        </template>
+          <Info
+            title="PLAYGROUND PHILOSOPHY"
+            text="The Red-Teaming Playground provides authentic, zero-setup offensive cybersecurity learning inside WebAssembly Linux environments."
+          />
+        </div>
+
         <div class="space-y-4 text-xs sm:text-sm text-[var(--color-body)] leading-relaxed">
           <p>
             The <strong class="text-[var(--color-primary)]">Red-Teaming Playground</strong> is an educational, browser-based attack-surface exploration game inspired by real-world penetration testing and Capture The Flag (CTF) workflows.
           </p>
           <p>
-            Traditional security tutorials rely on fake, regex-mocked terminals that fail as soon as a learner strays from a rigid script. In this playground, <strong class="text-[var(--color-primary)]">all machines are real Linux kernel instances running in the browser via WebAssembly</strong>. When you run tools like <code class="text-[var(--color-primary)]">ping</code>, <code class="text-[var(--color-secondary)]">curl</code>, <code class="text-[var(--color-secondary)]">nc</code>, or <code class="text-[var(--color-secondary)]">nmap</code>, they execute against real virtual Linux network stacks and listening services.
+            While traditional CTF environments typically require configuring local virtual machines, installing Docker containers, or connecting to remote cloud servers, this playground <strong class="text-[var(--color-primary)]">runs entirely inside your web browser via WebAssembly</strong>. All machines execute real Linux kernel instances in client browser memory, allowing you to run standard tools like <code class="text-[var(--color-primary)]">ping</code>, <code class="text-[var(--color-secondary)]">curl</code>, <code class="text-[var(--color-secondary)]">nc</code>, and <code class="text-[var(--color-secondary)]">nmap</code> with zero setup overhead.
           </p>
         </div>
-      </Card>
+      </div>
     </section>
 
     <!-- Game Architecture Pillars -->
@@ -113,20 +118,20 @@ const gamePillars = [
       </div>
 
       <Grid cols="3" gap="md">
-        <Card
+        <div
           v-for="item in gamePillars"
           :key="item.title"
-          :title="item.title"
-          :subtitle="item.subtitle"
-          :bright="true"
+          class="border border-[var(--color-muted)] bg-[var(--color-bg-void)] chamfer-md p-5 space-y-3 hover:border-[var(--color-primary)] transition font-code"
         >
-          <template #media>
-            <div class="mb-3">
-              <component :is="item.icon" class="w-6 h-6 text-[var(--color-primary)] drop-shadow-[0_0_8px_var(--color-primary-glow)]" />
-            </div>
-          </template>
-          {{ item.desc }}
-        </Card>
+          <div class="mb-2">
+            <component :is="item.icon" class="w-6 h-6 text-[var(--color-primary)] drop-shadow-[0_0_8px_var(--color-primary-glow)]" />
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-[var(--color-primary)] font-display uppercase">{{ item.title }}</h3>
+            <p class="text-[10px] text-[var(--color-secondary)] font-mono uppercase">{{ item.subtitle }}</p>
+          </div>
+          <p class="text-xs text-[var(--color-body)] leading-relaxed">{{ item.desc }}</p>
+        </div>
       </Grid>
     </section>
 
@@ -142,13 +147,13 @@ const gamePillars = [
 
       <div class="space-y-4">
         <Collapse
-          title="BRIEFING 01: WHY REAL WASM LINUX INSTEAD OF SIMULATED SHELLS?"
-          subtitle="Authenticity in cybersecurity education"
-          :bright="true"
+          title="BRIEFING 01: WHY IN-BROWSER WASM LINUX INSTEAD OF REMOTE DOCKER LABS?"
+          subtitle="Zero setup friction in cybersecurity education"
+          :bright="false"
           :default-open="true"
         >
           <p>
-            Simulated shells break as soon as a learner tries standard Linux flags, pipe commands, or custom arguments. Real WebAssembly Linux kernel instances guarantee 100% authentic system behavior, allowing users to build genuine command-line fluency and offensive security intuition.
+            Traditional CTF labs offer genuine environments but often require setting up local hypervisors, installing Docker containers, or configuring VPN tunnels. Red TTY brings real Linux kernel execution directly into your browser via WebAssembly, removing environment configuration friction while maintaining authentic system behavior.
           </p>
         </Collapse>
 
@@ -185,20 +190,20 @@ const gamePillars = [
     </section>
 
     <!-- Footer CTA Section -->
-    <section class="hud-panel-bright chamfer-md p-6 sm:p-8 corner-ticks flex flex-col sm:flex-row items-center justify-between gap-6">
+    <section class="border border-[var(--color-primary)] bg-[var(--color-bg-void)] chamfer-md p-6 sm:p-8 corner-ticks flex flex-col sm:flex-row items-center justify-between gap-6 font-code">
       <div class="space-y-2 text-center sm:text-left">
         <h3 class="text-xl sm:text-2xl tracking-[0.18em] uppercase font-bold text-[var(--color-primary)] text-glow font-display">
-          READY TO BREACH LEVEL 1 PERIMETER?
+          READY TO START PLAYGROUND LABS?
         </h3>
         <p class="text-xs sm:text-sm text-[var(--color-secondary)]">
-          Launch Level 1 Playground to discover target 10.10.1.20 and retrieve the root flag.
+          Launch Playground to sweep internal subnets and grasp hands-on security concepts.
         </p>
       </div>
 
       <div class="shrink-0 flex items-center gap-3">
-        <router-link to="/playground/level-1">
+        <router-link to="/playground">
           <Button variant="primary" size="lg">
-            LAUNCH LEVEL 1 PLAYGROUND
+            LAUNCH PLAYGROUND
             <template #icon-right><ArrowRight class="w-4 h-4" /></template>
           </Button>
         </router-link>
