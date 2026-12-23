@@ -5,6 +5,7 @@ const typoTheme = ref('tactical');
 let initialized = false;
 
 export const COLOR_THEMES = [
+  { id: 'white', label: 'HIGH READABILITY', hex: '#ffffff' },
   { id: 'emerald', label: 'EMERALD CRT', hex: '#00ff9d' },
   { id: 'amber', label: 'SOLAR AMBER', hex: '#ffb700' },
   { id: 'cyan', label: 'SHIELD CYAN', hex: '#00c8ff' },
@@ -30,7 +31,7 @@ export function useTheme() {
     if (savedColor && COLOR_THEMES.some(t => t.id === savedColor)) {
       colorTheme.value = savedColor;
     } else {
-      colorTheme.value = 'emerald';
+      colorTheme.value = 'white'; // Default to ultra-readable White theme
     }
 
     const savedTypo = localStorage.getItem('typoTheme');

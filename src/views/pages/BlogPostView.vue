@@ -105,14 +105,14 @@ const renderInlineFormattedText = (text) => {
         </router-link>
       </div>
 
-      <!-- Discreet Tags Footer & Navigation -->
+      <!-- Theme-Aware Discreet Tags Footer & Navigation -->
       <div class="pt-6 border-t border-[var(--color-muted)] flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="text-[10px] font-bold text-[var(--color-subtle)] uppercase mr-1">TOPICS:</span>
           <span
             v-for="t in article.tags"
             :key="t"
-            class="px-1.5 py-0.5 border border-slate-800 bg-slate-950/60 text-[9px] text-slate-400 chamfer-sm font-mono uppercase tracking-wide"
+            class="px-1.5 py-0.5 border border-[var(--color-muted)] bg-[var(--color-bg-panel)] text-[var(--color-subtle)] chamfer-sm font-mono uppercase tracking-wide text-[9px]"
           >
             #{{ t }}
           </span>

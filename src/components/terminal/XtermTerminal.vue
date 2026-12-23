@@ -1,16 +1,18 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 
 import { vmStore } from '@/stores/vmStore.js';
 import { uiStore } from '@/stores/uiStore.js';
+import { useTheme } from '@/composables/useTheme.js';
 import { vmManager } from '@/services/vm/manager.js';
 import { solverEngine } from '@/services/solver/solverEngine.js';
 import { logger } from '@/services/logger.js';
 import { Terminal as TerminalIcon, Trash2, ZoomIn, ZoomOut, ArrowUp, ArrowDown } from '@lucide/vue';
 
+const { colorTheme } = useTheme();
 const terminalContainer = ref(null);
 let term = null;
 let fitAddon = null;
@@ -23,6 +25,84 @@ let tabCount = 0;
 const cmdHistory = [];
 let historyIndex = -1;
 let currentInputDraft = '';
+
+const getTerminalTheme = (themeId) => {
+  const active = themeId || colorTheme.value || 'white';
+
+  if (active === 'white') {
+    return {
+      background: '#ffffff',
+      foreground: '#0f172a',
+      cursor: '#020617',
+      selectionBackground: 'rgba(2, 6, 23, 0.18)',
+      black: '#020617',
+      red: '#dc2626',
+      green: '#16a34a',
+      yellow: '#d97706',
+      blue: '#0284c7',
+      magenta: '#9333ea',
+      cyan: '#0891b2',
+      white: '#475569',
+    };
+  }
+
+  if (active === 'amber') {
+    return {
+      background: '#140e04',
+      foreground: '#ffb700',
+      cursor: '#ffb700',
+      selectionBackground: 'rgba(255, 183, 0, 0.35)',
+      black: '#080602',
+      red: '#ff4d5a',
+      green: '#ffb700',
+      yellow: '#ffe099',
+      blue: '#ff6b00',
+      magenta: '#ff5500',
+      cyan: '#ffb700',
+      white: '#ffd36f',
+    };
+  }
+
+  if (active === 'cyan') {
+    return {
+      background: '#040e14',
+      foreground: '#00c8ff',
+      cursor: '#00c8ff',
+      selectionBackground: 'rgba(0, 200, 255, 0.35)',
+      black: '#020608',
+      red: '#ff4d5a',
+      green: '#00ff9d',
+      yellow: '#ffb700',
+      blue: '#00c8ff',
+      magenta: '#b05cff',
+      cyan: '#00c8ff',
+      white: '#6fe1ff',
+    };
+  }
+
+  // Emerald (Default)
+  return {
+    background: '#04110c',
+    foreground: '#00ff9d',
+    cursor: '#00ff9d',
+    selectionBackground: 'rgba(0, 255, 157, 0.35)',
+    black: '#020806',
+    red: '#ff4d5a',
+    green: '#00ff9d',
+    yellow: '#ffb700',
+    blue: '#00c8ff',
+    magenta: '#b05cff',
+    cyan: '#00c8ff',
+    white: '#89e8c2',
+  };
+};
+
+watch(colorTheme, (newThemeId) => {
+  if (term) {
+    term.options.theme = getTerminalTheme(newThemeId);
+    term.refresh(0, term.rows - 1);
+  }
+});
 
 const getPrompt = () => {
   const driver = vmManager.getDriver('attacker-1');
@@ -83,20 +163,7 @@ const initTerminal = async () => {
     scrollOnUserInput: true,
     rightClickSelectsWord: true,
     allowProposedApi: true,
-    theme: {
-      background: '#04110c',
-      foreground: '#00ff9d',
-      cursor: '#00ff9d',
-      selectionBackground: 'rgba(0, 255, 157, 0.35)',
-      black: '#020806',
-      red: '#ff4d5a',
-      green: '#00ff9d',
-      yellow: '#ffb700',
-      blue: '#00c8ff',
-      magenta: '#b05cff',
-      cyan: '#00c8ff',
-      white: '#89e8c2',
-    },
+    theme: getTerminalTheme(colorTheme.value),
     convertEol: true,
   });
 

@@ -87,17 +87,47 @@
 /* =====================================================================
    2. SEMANTIC COLOR TOKENS & SCHEMES
    ===================================================================== */
-:root, [data-color-theme="emerald"] {
+:root, [data-color-theme="white"] {
+  /* Semantic Tokens for High-Readability Light Theme (Dark Text on White/Light Slate) */
+  --color-primary: #020617;
+  --color-primary-dim: rgba(2, 6, 23, 0.08);
+  --color-primary-glow: rgba(2, 6, 23, 0.2);
+  --color-secondary: #334155;
+  --color-tertiary: #0284c7;
+  --color-tertiary-glow: rgba(2, 132, 199, 0.25);
+  --color-muted: #cbd5e1;
+  --color-subtle: #64748b;
+  --color-body: #0f172a;
+  --color-danger: #dc2626;
+  --color-danger-dim: rgba(220, 38, 38, 0.1);
+  --color-danger-glow: rgba(220, 38, 38, 0.3);
+  --color-bg-void: #f8fafc;
+  --color-bg-panel: #ffffff;
+  --color-grid-line: #e2e8f0;
+
+  /* Aliases */
+  --neon-green: var(--color-primary);
+  --neon-green-dim: var(--color-primary-dim);
+  --neon-green-glow: var(--color-primary-glow);
+  --muted-green: var(--color-muted);
+  --shield-cyan: var(--color-tertiary);
+  --shield-cyan-glow: var(--color-tertiary-glow);
+  --bg-void: var(--color-bg-void);
+  --bg-panel: var(--color-bg-panel);
+  --grid-line: var(--color-grid-line);
+}
+
+[data-color-theme="emerald"] {
   /* Semantic Tokens for Emerald Mint Theme */
   --color-primary: #00ff9d;
   --color-primary-dim: rgba(0, 255, 157, 0.14);
   --color-primary-glow: rgba(0, 255, 157, 0.45);
-  --color-secondary: #5ce8b0;
+  --color-secondary: #cbd5e1;
   --color-tertiary: #00c8ff;
   --color-tertiary-glow: rgba(0, 200, 255, 0.45);
   --color-muted: #0d4a36;
-  --color-subtle: #4a9f80;
-  --color-body: #89e8c2;
+  --color-subtle: #94a3b8;
+  --color-body: #f8fafc;
   --color-danger: #ff4d5a;
   --color-danger-dim: rgba(255, 77, 90, 0.16);
   --color-danger-glow: rgba(255, 77, 90, 0.5);
@@ -122,12 +152,12 @@
   --color-primary: #ffb700;
   --color-primary-dim: rgba(255, 183, 0, 0.14);
   --color-primary-glow: rgba(255, 183, 0, 0.45);
-  --color-secondary: #ffe099;
+  --color-secondary: #cbd5e1;
   --color-tertiary: #ff6b00;
   --color-tertiary-glow: rgba(255, 107, 0, 0.45);
   --color-muted: #4a380d;
-  --color-subtle: #9f7d4a;
-  --color-body: #ffd36f;
+  --color-subtle: #94a3b8;
+  --color-body: #f8fafc;
   --color-danger: #ff4d5a;
   --color-danger-dim: rgba(255, 77, 90, 0.16);
   --color-danger-glow: rgba(255, 77, 90, 0.5);
@@ -152,12 +182,12 @@
   --color-primary: #00c8ff;
   --color-primary-dim: rgba(0, 200, 255, 0.14);
   --color-primary-glow: rgba(0, 200, 255, 0.45);
-  --color-secondary: #99ebff;
+  --color-secondary: #cbd5e1;
   --color-tertiary: #b05cff;
   --color-tertiary-glow: rgba(176, 92, 255, 0.45);
   --color-muted: #0d384a;
-  --color-subtle: #4a7d9f;
-  --color-body: #6fe1ff;
+  --color-subtle: #94a3b8;
+  --color-body: #f8fafc;
   --color-danger: #ff4d5a;
   --color-danger-dim: rgba(255, 77, 90, 0.16);
   --color-danger-glow: rgba(255, 77, 90, 0.5);
@@ -272,6 +302,11 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   transition: all 0.15s ease;
 }
 
+[data-color-theme="white"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-color-theme="white"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
 [data-color-theme="emerald"] input[type="date"]::-webkit-calendar-picker-indicator,
 [data-color-theme="emerald"] input[type="time"]::-webkit-calendar-picker-indicator {
   filter: invert(72%) sepia(85%) saturate(800%) hue-rotate(100deg) brightness(110%);
@@ -310,6 +345,10 @@ body::after {
   opacity: 0.45;
 }
 
+[data-color-theme="white"] body::after {
+  opacity: 0.05;
+}
+
 /* Vignette for depth */
 body::before {
   content: "";
@@ -320,6 +359,10 @@ body::before {
   background: radial-gradient(circle at center, transparent 50%, rgba(1, 5, 3, 0.75) 100%);
 }
 
+[data-color-theme="white"] body::before {
+  background: none;
+}
+
 .font-display { font-family: var(--font-display); }
 .font-code { font-family: var(--font-mono); }
 
@@ -328,6 +371,10 @@ body::before {
 .text-glow-tertiary { text-shadow: 0 0 0.5rem var(--color-tertiary-glow); }
 .text-glow-red { text-shadow: 0 0 0.5rem var(--color-danger-glow); }
 .text-glow-cyan { text-shadow: 0 0 0.5rem var(--color-tertiary-glow); }
+
+[data-color-theme="white"] .text-glow {
+  text-shadow: none;
+}
 
 /* Dynamic Theme Accent Text Helpers */
 .text-theme-secondary { color: var(--color-secondary); }
@@ -367,6 +414,18 @@ body::before {
   background: var(--color-bg-panel);
   border: 1px solid var(--color-primary);
   box-shadow: 0 0 0.875rem var(--color-primary-dim), inset 0 0 1.125rem var(--color-primary-dim);
+}
+
+[data-color-theme="white"] .hud-panel {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+[data-color-theme="white"] .hud-panel-bright {
+  background: #ffffff;
+  border: 1px solid #0f172a;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 .hud-panel-red {
@@ -605,7 +664,7 @@ input[type="range"].cyber-slider.cyan::-webkit-slider-thumb {
   color: var(--color-secondary);
   cursor: pointer;
   transition: all 150ms ease;
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 14px));
 }
 .hotbar-slot:hover {
   border-color: var(--color-primary);

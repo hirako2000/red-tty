@@ -114,12 +114,12 @@ const filteredArticles = computed(() => {
             {{ article.summary }}
           </p>
 
-          <!-- Discreet Tags -->
+          <!-- Theme-Aware Discreet Tags -->
           <div class="flex flex-wrap gap-1 pt-2">
             <span
               v-for="t in article.tags"
               :key="t"
-              class="px-1.5 py-0.5 border border-slate-800 bg-slate-950/60 text-[9px] text-slate-400 font-mono tracking-wide rounded-xs uppercase"
+              class="px-1.5 py-0.5 border border-[var(--color-muted)] bg-[var(--color-bg-panel)] text-[var(--color-subtle)] font-mono tracking-wide chamfer-sm uppercase text-[9px]"
             >
               #{{ t }}
             </span>
