@@ -8,19 +8,19 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'Protocol',
-        explanation: 'ping operates at Layer 3 (Network Layer) of the OSI model using ICMP Type 8 (Echo Request) and Type 0 (Echo Reply). The sender encapsulates an ICMP header with sequence numbers and timestamps into an IPv4 datagram. When the destination host receives an Echo Request, its kernel network stack responds with an Echo Reply datagram. The sender measures the exact round-trip time (RTT) and calculates packet loss percentages.',
+        explanation: 'ping operates at Layer 3 (Network Layer) of the OSI model using ICMP Type 8 (Echo Request) and Type 0 (Echo Reply).\n\nThe operating system computes the exact round-trip time (RTT) and calculates packet loss percentages from ICMP headers.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Internet_Control_Message_Protocol',
         wikiTitle: 'Internet Control Message Protocol',
       },
       {
         summary: 'Security Context',
-        explanation: 'In security auditing, ping sweeps are used to identify active hosts on a network segment. Network administrators frequently configure perimeter firewalls and local OS firewalls to drop incoming ICMP Echo packets to prevent automated scanning. However, internal enterprise subnets often leave ICMP enabled for internal telemetry and health monitoring.',
+        explanation: 'In security auditing, ping sweeps are used to identify active hosts on a network segment.\n\nPerimeter firewalls frequently drop ICMP Echo packets to prevent automated scanning. Internal subnets often leave ICMP enabled for health monitoring.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Ping_(networking_utility)',
         wikiTitle: 'Ping (Networking Utility)',
       },
       {
         summary: 'Usage',
-        explanation: 'Common real-world CLI execution options:\n• Test single host liveness: ping -c 4 <target-ip>\n• Fast ICMP ping interval (0.2s): ping -i 0.2 <target-ip>\n• Custom payload byte size (1000B): ping -s 1000 <target-ip>\nUsed across penetration testing labs to verify L3 routing and host reachability on virtual subnets.',
+        explanation: '# Test single host reachability (4 packets)\n`ping -c 4 <target-ip>`\n\n# Fast ICMP ping interval (0.2s)\n`ping -i 0.2 <target-ip>`\n\n# Custom payload byte size (1000B)\n`ping -s 1000 <target-ip>`',
         wikiUrl: 'https://en.wikipedia.org/wiki/Traceroute',
         wikiTitle: 'Traceroute (Diagnostic Utility)',
       },
@@ -34,19 +34,19 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'Ping Sweeps',
-        explanation: 'Executing `nmap -sn <subnet-range>` performs a host discovery sweep across a CIDR network block without scanning individual ports. nmap transmits ICMP echo requests, TCP SYN/ACK probes to common ports (80/443), and ARP requests to discover active IP addresses efficiently across the entire IP range.',
+        explanation: 'Executing `nmap -sn <subnet-range>` performs a host discovery sweep across a CIDR network block without scanning individual ports.\n\nnmap transmits ICMP echo requests, TCP SYN/ACK probes to common ports, and ARP requests to discover active IP addresses.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Nmap',
         wikiTitle: 'Nmap Security Scanner',
       },
       {
         summary: 'Port Scanning',
-        explanation: 'nmap audits listening TCP ports by transmitting TCP SYN packets (half-open scan) or completing full TCP 3-way handshakes (connect scan). Open ports respond with `SYN-ACK`, closed ports reply with `RST` (reset), and filtered ports produce no response due to firewall rules.',
+        explanation: 'nmap audits listening TCP ports by transmitting TCP SYN packets (half-open scan) or completing full TCP 3-way handshakes.\n\nOpen ports respond with `SYN-ACK`, closed ports reply with `RST`, and filtered ports produce no response due to firewall rules.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Port_scanner',
         wikiTitle: 'Port Scanner Mechanics',
       },
       {
         summary: 'Usage',
-        explanation: 'Common real-world CLI execution options:\n• Fast ping sweep (no port scan): nmap -sn 192.168.1.0/24\n• Default TCP port scan: nmap 192.168.1.50\n• Service version & OS detection: nmap -sV -O 192.168.1.50\n• Fast top 100 ports scan: nmap -F 192.168.1.50\nUsed across security labs for host discovery and TCP port auditing.',
+        explanation: '# Fast ping sweep across subnet range (no port scan)\n`nmap -sn 192.168.1.0/24`\n\n# Default TCP port scan on target host\n`nmap 192.168.1.50`\n\n# Service version & OS detection\n`nmap -sV -O 192.168.1.50`\n\n# Fast scan top 100 ports\n`nmap -F 192.168.1.50`',
       },
     ],
   },
@@ -58,19 +58,19 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'HTTP Headers',
-        explanation: 'Executing `curl -i http://<target-ip>:<port>/` issues an HTTP GET request to the target web daemon and prints both the HTTP status line, response headers (Server, Content-Type, Access-Control), and response payload body. Header inspection is a fundamental step in service banner grabbing.',
+        explanation: 'Executing `curl -i http://<target-ip>:<port>/` issues an HTTP GET request to the target web daemon.\n\nIt prints the HTTP status line, response headers (Server, Content-Type), and payload body. Header inspection is a fundamental step in service banner grabbing.',
         wikiUrl: 'https://en.wikipedia.org/wiki/cURL',
         wikiTitle: 'cURL Utility',
       },
       {
         summary: 'REST APIs',
-        explanation: 'Security analysts use curl to probe REST API endpoints, inspect JSON responses, test unauthenticated diagnostic routes (e.g. `/info`, `/status`), and detect misconfigured backend web servers.',
+        explanation: 'Security analysts use curl to probe REST API endpoints, inspect JSON responses, and test unauthenticated diagnostic routes (e.g. `/info`, `/status`).',
         wikiUrl: 'https://en.wikipedia.org/wiki/Hypertext_Transfer_Protocol',
         wikiTitle: 'Hypertext Transfer Protocol (HTTP)',
       },
       {
         summary: 'Usage',
-        explanation: 'Common real-world CLI execution options:\n• Print HTTP headers & body: curl -i http://target.local:8080/\n• Send JSON POST payload: curl -X POST -H "Content-Type: application/json" -d \'{"user":"admin"}\' http://target.local/api\n• Follow HTTP 301/302 redirects: curl -L http://target.local/\n• Verbose request/response trace: curl -v http://target.local/\nUsed across security labs for service banner grabbing and API endpoint testing.',
+        explanation: '# Print HTTP response headers & body\n`curl -i http://target.local:8080/`\n\n# Send JSON POST payload\n`curl -X POST -H "Content-Type: application/json" -d \'{"user":"admin"}\' http://target.local/api`\n\n# Follow HTTP 301/302 redirects\n`curl -L http://target.local/`\n\n# Verbose request & response trace\n`curl -v http://target.local/`',
       },
     ],
   },
@@ -82,17 +82,17 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'Socket Streams',
-        explanation: 'Netcat opens a bidirectional TCP or UDP stream directly to a destination IP address and port (`nc -v <target-ip> <port>`). This allows penetration testers to interact directly with raw network protocols such as HTTP, SMTP, SSH, or custom daemons.',
+        explanation: 'Netcat opens a bidirectional TCP or UDP stream directly to a destination IP address and port (`nc -v <target-ip> <port>`).\n\nThis allows penetration testers to interact directly with raw network protocols such as HTTP, SMTP, SSH, or custom daemons.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Netcat',
         wikiTitle: 'Netcat Utility',
       },
       {
         summary: 'Port Probing',
-        explanation: 'Using `nc -z -v <target-ip> <port>` instructs Netcat to operate in zero-I/O mode. It attempts to open a TCP connection to the specified port and immediately closes the socket upon success, confirming port availability without sending data payload.',
+        explanation: 'Using `nc -z -v <target-ip> <port>` instructs Netcat to operate in zero-I/O mode.\n\nIt attempts to open a TCP connection to the specified port and immediately closes the socket upon success, confirming port availability without sending data payload.',
       },
       {
         summary: 'Usage',
-        explanation: 'Common real-world CLI execution options:\n• Connect to TCP socket: nc -v 192.168.1.50 8080\n• Zero-I/O port scan: nc -z -v 192.168.1.50 20-80\n• Listen on local port: nc -lvp 4444\n• Send raw HTTP payload: echo "GET / HTTP/1.0\\r\\n\\r\\n" | nc 192.168.1.50 80\nUsed across security labs for socket testing, banner grabbing, and port verification.',
+        explanation: '# Connect to TCP socket in verbose mode\n`nc -v 192.168.1.50 8080`\n\n# Zero-I/O port scan range (ports 20-80)\n`nc -z -v 192.168.1.50 20-80`\n\n# Listen on local port\n`nc -lvp 4444`\n\n# Send raw HTTP payload stream\n`echo "GET / HTTP/1.0\\r\\n\\r\\n" | nc 192.168.1.50 80`',
       },
     ],
   },
@@ -104,13 +104,13 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'User Privilege Check',
-        explanation: 'whoami queries the system call `geteuid()` to resolve the effective user ID (EUID). Security analysts run whoami after executing exploits to confirm elevated `root` (UID 0) access.',
+        explanation: 'whoami queries the system call `geteuid()` to resolve the effective user ID (EUID).\n\nSecurity analysts run whoami after executing exploits to confirm elevated `root` (UID 0) access.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Whoami',
         wikiTitle: 'Whoami (Unix Command)',
       },
       {
         summary: 'Usage',
-        explanation: 'Common real-world CLI execution options:\n• Print effective username: whoami\n• Display detailed UID/GID and groups: id\n• Show logged-in users: who or w\nUsed across labs to verify current shell user privileges.',
+        explanation: '# Print effective username\n`whoami`\n\n# Display detailed UID/GID and groups\n`id`\n\n# Show logged-in users\n`who`',
       },
     ],
   },
@@ -122,13 +122,13 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'Network Interface',
-        explanation: 'Assigned to interface `eth0` with subnet mask `255.255.255.0` (/24). Acts as the source IP address for all ICMP pings, nmap sweeps, curl requests, and PTY commands.',
+        explanation: 'Assigned to interface `eth0` with subnet mask `255.255.255.0` (/24).\n\nActs as the source IP address for all ICMP pings, nmap sweeps, curl requests, and PTY commands.',
         wikiUrl: 'https://en.wikipedia.org/wiki/IP_address',
         wikiTitle: 'IPv4 Address Specification',
       },
       {
         summary: 'Private Subnet',
-        explanation: 'The `10.0.0.0/8` CIDR address block is reserved by IANA under RFC 1918 for private local area networks (LANs). These IP addresses are non-routable over the public internet.',
+        explanation: 'The `10.0.0.0/8` CIDR address block is reserved by IANA under RFC 1918 for private local area networks (LANs).\n\nThese IP addresses are non-routable over the public internet.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Private_network',
         wikiTitle: 'Private Network (RFC 1918)',
       },
@@ -142,7 +142,7 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'Web Daemon',
-        explanation: 'Runs an HTTP web daemon on TCP port 8080. Serves as a target for network discovery in Level 1 and unauthenticated service exploitation in Level 2.',
+        explanation: 'Runs an HTTP web daemon on TCP port 8080.\n\nServes as a target for network discovery in Level 1 and unauthenticated service exploitation in Level 2.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Web_server',
         wikiTitle: 'Web Server Architecture',
       },
@@ -184,7 +184,7 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'Subnet Mask',
-        explanation: 'A `/24` prefix corresponds to a 24-bit subnet mask (`255.255.255.0`). It defines 256 total IP addresses, with 254 usable host addresses (`10.10.1.1` to `10.10.1.254`).',
+        explanation: 'A `/24` prefix corresponds to a 24-bit subnet mask (`255.255.255.0`).\n\nIt defines 256 total IP addresses, with 254 usable host addresses (`10.10.1.1` to `10.10.1.254`).',
         wikiUrl: 'https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing',
         wikiTitle: 'Classless Inter-Domain Routing (CIDR)',
       },
@@ -202,7 +202,7 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'Port Standards',
-        explanation: 'Port 8080 is assigned by IANA as an alternative to default HTTP port 80. Development application servers (Tomcat, Spring, Node.js) frequently listen on 8080.',
+        explanation: 'Port 8080 is assigned by IANA as an alternative to default HTTP port 80.\n\nDevelopment application servers (Tomcat, Spring, Node.js) frequently listen on 8080.',
         wikiUrl: 'https://en.wikipedia.org/wiki/List_of_TCP_and_UDP_port_numbers',
         wikiTitle: 'List of TCP and UDP Port Numbers',
       },
@@ -220,7 +220,7 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'PostgreSQL Protocol',
-        explanation: 'Listens for client SQL socket connections over TCP port 5432. Database daemons should be restricted to local loopback or protected internal subnets.',
+        explanation: 'Listens for client SQL socket connections over TCP port 5432.\n\nDatabase daemons should be restricted to local loopback or protected internal subnets.',
         wikiUrl: 'https://en.wikipedia.org/wiki/PostgreSQL',
         wikiTitle: 'PostgreSQL RDBMS',
       },
@@ -248,7 +248,7 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'Methodology',
-        explanation: 'Simulates a real-world external adversary. Security auditors progress through Reconnaissance $\\rightarrow$ Enumeration $\\rightarrow$ Exploitation $\\rightarrow$ Proof Verification.',
+        explanation: 'Simulates a real-world external adversary.\n\nSecurity auditors progress through Reconnaissance $\\rightarrow$ Enumeration $\\rightarrow$ Exploitation $\\rightarrow$ Proof Verification.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Black-box_testing',
         wikiTitle: 'Black-Box Testing',
       },
@@ -262,7 +262,7 @@ export const globalInfoRegistry = {
     details: [
       {
         summary: 'Artifact Format',
-        explanation: 'Formatted proof string e.g. `FLAG{n3tw0rk_r3c0n_d1scov3ry_9a2f}`. Submitted to the objective HUD verifier to validate level completion.',
+        explanation: 'Formatted proof string e.g. `FLAG{n3tw0rk_r3c0n_d1scov3ry_9a2f}`.\n\nSubmitted to the objective HUD verifier to validate level completion.',
         wikiUrl: 'https://en.wikipedia.org/wiki/Capture_the_flag_(cybersecurity)',
         wikiTitle: 'Capture The Flag (Cybersecurity)',
       },

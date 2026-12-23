@@ -3,7 +3,7 @@ import { ref, computed } from 'vue';
 import { uiStore } from '@/stores/uiStore.js';
 import { levelStore } from '@/stores/levelStore.js';
 import { getInfoEntry } from '@/services/info/infoRegistry.js';
-import { X, Info as InfoIcon, ChevronDown, ChevronRight, ExternalLink } from '@lucide/vue';
+import { X, Info as InfoIcon, ChevronDown, ChevronRight, ExternalLink, Terminal } from '@lucide/vue';
 import Button from '@/components/Button.vue';
 
 const expandedItems = ref(new Set());
@@ -42,6 +42,87 @@ const toggleItem = (idx) => {
 const close = () => {
   expandedItems.value = new Set();
   uiStore.closeInfoDrawer();
+};
+
+const escapeHtml = (unsafe) => {
+  return (unsafe || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
+const renderFormattedInlineCode = (text) => {
+  if (!text) return '';
+  const escaped = escapeHtml(text);
+  return escaped.replace(
+    /`([^`]+)`/g,
+    '<code class="px-1.5 py-0.5 bg-[var(--color-bg-void)] border border-[var(--color-primary)]/70 text-[var(--color-primary)] font-mono text-[11px] chamfer-sm">$1</code>'
+  );
+};
+
+const parseExplanationContent = (explanationText) => {
+  if (!explanationText) return [];
+  const rawLines = String(explanationText).split('\n').map((l) => l.trim()).filter(Boolean);
+  const blocks = [];
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const line = rawLines[i];
+
+    // Case 1: Comment line starting with '#'
+    if (line.startsWith('#')) {
+      const commentText = line.slice(1).trim();
+      const nextLine = rawLines[i + 1] ? rawLines[i + 1].trim() : '';
+
+      // If next line is a code command enclosed in backticks e.g. `ping -c 4 <target-ip>`
+      if (nextLine.startsWith('`') && nextLine.endsWith('`')) {
+        const cleanCode = nextLine.slice(1, -1).trim();
+        blocks.push({
+          type: 'code-block',
+          comment: commentText,
+          code: cleanCode,
+        });
+        i++; // consume next line as code
+        continue;
+      }
+
+      blocks.push({
+        type: 'comment',
+        text: commentText,
+      });
+      continue;
+    }
+
+    // Case 2: Pure code command enclosed in backticks e.g. `nmap -sn 10.10.1.0/24`
+    if (line.startsWith('`') && line.endsWith('`')) {
+      const cleanCode = line.slice(1, -1).trim();
+      blocks.push({
+        type: 'code-block',
+        comment: null,
+        code: cleanCode,
+      });
+      continue;
+    }
+
+    // Case 3: Bullet item starting with '•' or '-'
+    if (line.startsWith('•') || line.startsWith('-')) {
+      const cleanText = line.replace(/^[•\-]\s*/, '').trim();
+      blocks.push({
+        type: 'bullet',
+        text: cleanText,
+      });
+      continue;
+    }
+
+    // Case 4: Standard short paragraph text
+    blocks.push({
+      type: 'paragraph',
+      text: line,
+    });
+  }
+
+  return blocks;
 };
 </script>
 
@@ -113,10 +194,35 @@ const close = () => {
 
                   <!-- Collapsible Item Body (Collapsed by Default) -->
                   <Transition name="fade-slide">
-                    <div v-if="expandedItems.has(idx)" class="p-3.5 border-t border-[var(--color-muted)]/60 bg-[var(--color-bg-panel)] space-y-2.5 text-xs">
-                      <p class="text-[var(--color-body)] leading-relaxed">
-                        {{ typeof item === 'object' ? item.explanation : item }}
-                      </p>
+                    <div v-if="expandedItems.has(idx)" class="p-3.5 border-t border-[var(--color-muted)]/60 bg-[var(--color-bg-panel)] space-y-3 text-xs">
+                      <div class="space-y-2 leading-relaxed">
+                        <template v-for="(block, bIdx) in parseExplanationContent(typeof item === 'object' ? item.explanation : item)" :key="bIdx">
+                          <!-- Pure Code Block with # Comment Header -->
+                          <div v-if="block.type === 'code-block'" class="my-2 border border-[var(--color-primary)]/60 bg-[var(--color-bg-void)] chamfer-sm font-mono text-[11px] overflow-hidden">
+                            <div v-if="block.comment" class="px-3 py-1 bg-[var(--color-bg-panel)] border-b border-[var(--color-muted)] text-[var(--color-subtle)] text-[10px] flex items-center gap-1.5">
+                              <Terminal class="w-3 h-3 text-[var(--color-primary)] shrink-0" />
+                              <span># {{ block.comment }}</span>
+                            </div>
+                            <div class="p-2.5 text-[var(--color-primary)] text-glow font-bold overflow-x-auto">
+                              $ {{ block.code }}
+                            </div>
+                          </div>
+
+                          <!-- Comment Line -->
+                          <div v-else-if="block.type === 'comment'" class="text-[var(--color-subtle)] font-mono text-[11px] italic">
+                            # {{ block.text }}
+                          </div>
+
+                          <!-- Bullet Item -->
+                          <div v-else-if="block.type === 'bullet'" class="pl-3 border-l-2 border-[var(--color-primary)]/80 bg-[var(--color-bg-void)] p-2 chamfer-sm text-[11px] font-mono text-[var(--color-primary)]">
+                            <span class="text-[var(--color-primary)] font-bold mr-1.5">›</span>
+                            <span v-html="renderFormattedInlineCode(block.text)"></span>
+                          </div>
+
+                          <!-- Short Paragraph -->
+                          <p v-else class="text-[var(--color-body)] leading-relaxed" v-html="renderFormattedInlineCode(block.text)"></p>
+                        </template>
+                      </div>
 
                       <!-- Wikipedia Reference Link -->
                       <div v-if="typeof item === 'object' && item.wikiUrl" class="pt-2 border-t border-[var(--color-muted)]/40 flex items-center gap-1.5 text-[11px]">
