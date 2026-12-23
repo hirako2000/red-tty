@@ -36,19 +36,19 @@ const gameFeatures = [
     icon: Cpu,
     title: 'Real Linux Kernel in WASM',
     subtitle: 'IN-BROWSER EXECUTION',
-    desc: 'Boots real x86 Linux kernel instances inside WebAssembly. Every terminal command executes against real system processes and network interfaces without requiring Docker setup.',
+    desc: 'Boots x86 Linux kernel instances inside WebAssembly. Every terminal command executes against real system processes and network interfaces without requiring Docker setup.',
   },
   {
     icon: Wifi,
     title: 'Virtual Network Switch',
     subtitle: 'L2/L3 PACKET ROUTING',
-    desc: 'Real Ethernet frame routing, ICMP pings, and TCP sockets between attacker and target nodes inside an isolated 10.10.1.0/24 virtual subnet.',
+    desc: 'Ethernet frame routing, ICMP pings, and TCP sockets between attacker and target nodes inside an isolated virtual subnet.',
   },
   {
     icon: TerminalIcon,
     title: 'Interactive PTY Terminal',
     subtitle: 'XTERM.JS & AUTOCOMPLETE',
-    desc: 'Full-featured xterm.js terminal with smart Tab autocompletion, Arrow Up/Down command history, font size controls, and output scrollback.',
+    desc: 'Features xterm.js terminal with tab autocompletion, Arrow Up/Down command history, font size controls, and output scrollback.',
   },
   {
     icon: Play,
@@ -60,7 +60,7 @@ const gameFeatures = [
     icon: HelpCircle,
     title: 'Progressive Hints & Info',
     subtitle: 'CONTEXTUAL LEARNING',
-    desc: 'Collapsible hints persisted in IndexedDB and contextual Info triggers explaining every tool, IP, port, protocol, and black-box concept.',
+    desc: 'Reveal hints persisted and contextual Info triggers explaining tools and concepts.',
   },
   {
     icon: FileText,

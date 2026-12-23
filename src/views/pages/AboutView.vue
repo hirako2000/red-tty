@@ -92,7 +92,7 @@ const gamePillars = [
           </div>
           <Info
             title="PLAYGROUND PHILOSOPHY"
-            text="The Red-Teaming Playground provides authentic, zero-setup offensive cybersecurity learning inside WebAssembly Linux environments."
+            text="The Playground provides zero-setup offensive cybersecurity learning inside WebAssembly Linux environments."
           />
         </div>
 
