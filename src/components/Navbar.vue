@@ -209,14 +209,14 @@ const closeMobileMenu = () => {
 
           <!-- TYPOGRAPHY SETS (MOBILE HAMBURGER - SECOND) -->
           <div class="flex items-center justify-between">
-            <span class="text-[var(--color-subtle)] text-xs">TYPOGRAPHY:</span>
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[var(--color-subtle)] text-xs">FONT:</span>
+            <div class="flex items-center gap-1.5 ml-1 flex-wrap">
               <button
                 v-for="ty in TYPO_THEMES"
                 :key="ty.id"
                 type="button"
                 :class="[
-                  'px-3 py-1.5 text-center text-[10px] font-code border border-[var(--color-muted)] chamfer-sm uppercase cursor-pointer min-w-[76px]',
+                  'px-2.5 py-1.5 text-center text-[10px] font-code border border-[var(--color-muted)] chamfer-sm uppercase cursor-pointer min-w-[76px]',
                   typoTheme === ty.id ? 'border-[var(--color-primary)] text-[var(--color-primary)] bg-[var(--color-primary-dim)] font-bold' : 'text-[var(--color-subtle)]',
                 ]"
                 @click="setTypoTheme(ty.id)"
