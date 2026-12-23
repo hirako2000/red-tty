@@ -124,18 +124,18 @@ const triggerInfo = (entryKey) => {
             'w-44 sm:w-52 shrink-0 p-3.5 sm:p-4 chamfer-md transition-all duration-200 space-y-2',
             target.isCompromised || levelStore.status.includes('solved')
               ? 'hud-panel-bright border-[var(--color-primary)] shadow-[0_0_15px_var(--color-primary-glow)]'
-              : 'hud-panel-bright border-cyan-500/80 shadow-[0_0_10px_rgba(0,200,255,0.2)]',
+              : 'hud-panel-bright border-[var(--color-tertiary)] shadow-[0_0_10px_var(--color-tertiary-glow)]',
           ]"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-bold uppercase flex items-center gap-1 min-w-0" :class="target.isCompromised ? 'text-[var(--color-primary)]' : 'text-cyan-400'">
+            <span class="text-[10px] font-bold uppercase flex items-center gap-1 min-w-0" :class="target.isCompromised ? 'text-[var(--color-primary)]' : 'text-[var(--color-tertiary)]'">
               <CheckCircle v-if="target.isCompromised" class="w-3.5 h-3.5 shrink-0" />
               <Server v-else class="w-3.5 h-3.5 shrink-0" />
               <span class="truncate">{{ target.name.split(' ')[0] }}</span>
             </span>
           </div>
 
-          <div class="text-xs font-bold font-mono truncate" :class="target.isCompromised ? 'text-[var(--color-primary)] text-glow' : 'text-cyan-300'">
+          <div class="text-xs font-bold font-mono truncate" :class="target.isCompromised ? 'text-[var(--color-primary)] text-glow' : 'text-[var(--color-tertiary)]'">
             IP: {{ target.ip }}
           </div>
 
@@ -156,8 +156,8 @@ const triggerInfo = (entryKey) => {
                 target.isCompromised || levelStore.status.includes('solved')
                   ? 'bg-[var(--color-primary-dim)] text-[var(--color-primary)] border-[var(--color-primary)] text-glow'
                   : target.hasDiscoveredPorts()
-                  ? 'bg-cyan-950/60 text-cyan-400 border-cyan-700/80'
-                  : 'bg-amber-950/40 text-amber-400 border-amber-800/60',
+                  ? 'bg-[var(--color-bg-panel)] text-[var(--color-tertiary)] border-[var(--color-tertiary)]'
+                  : 'bg-[var(--color-bg-void)] text-amber-400 border border-[var(--color-muted)]',
               ]"
             >
               {{ target.isCompromised || levelStore.status.includes('solved') ? 'COMPROMISED' : target.hasDiscoveredPorts() ? 'AUDITED' : 'DISCOVERED' }}
@@ -168,24 +168,24 @@ const triggerInfo = (entryKey) => {
         <!-- Undiscovered Target Cluster Card (?) -->
         <div
           v-if="hasUndiscoveredTargets"
-          class="w-44 sm:w-52 shrink-0 p-3.5 sm:p-4 border border-slate-800 bg-slate-900/80 chamfer-md space-y-2 opacity-90"
+          class="w-44 sm:w-52 shrink-0 p-3.5 sm:p-4 border border-[var(--color-muted)] bg-[var(--color-bg-panel)] chamfer-md space-y-2 opacity-90 font-code"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-bold uppercase text-slate-400 flex items-center gap-1 min-w-0">
+            <span class="text-[10px] font-bold uppercase text-[var(--color-subtle)] flex items-center gap-1 min-w-0">
               <HelpCircle class="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
               <span class="truncate">UNDISCOVERED TARGETS</span>
             </span>
           </div>
 
-          <div class="text-xs font-bold font-mono text-slate-400">
+          <div class="text-xs font-bold font-mono text-[var(--color-secondary)]">
             IP: 10.10.1.?
           </div>
-          <div class="text-[10px] text-slate-500 leading-relaxed">
+          <div class="text-[10px] text-[var(--color-subtle)] leading-relaxed">
             Run ping or nmap 10.10.1.0/24 subnet scan to reveal hosts.
           </div>
 
-          <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[10px]">
-            <span class="px-1.5 py-0.5 bg-slate-800 text-slate-400 font-bold uppercase border border-slate-700 chamfer-sm shrink-0">
+          <div class="pt-2 border-t border-[var(--color-muted)] flex items-center justify-between text-[10px]">
+            <span class="px-1.5 py-0.5 bg-[var(--color-bg-void)] text-[var(--color-subtle)] font-bold uppercase border border-[var(--color-muted)] chamfer-sm shrink-0">
               HIDDEN [?]
             </span>
           </div>
