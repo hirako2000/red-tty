@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import Breadcrumb from '@/components/Breadcrumb.vue';
 import Button from '@/components/Button.vue';
 import Modal from '@/components/Modal.vue';
@@ -21,26 +22,48 @@ import { logger } from '@/services/logger.js';
 
 import { RotateCcw, FileText } from '@lucide/vue';
 
+const route = useRoute();
+const router = useRouter();
 const terminalRef = ref(null);
 const isResetModalOpen = ref(false);
 
-const breadcrumbItems = [
-  { label: 'Home', to: '/' },
-  { label: 'Red-Teaming Playground' },
-  { label: 'Level 1: Perimeter Discovery' },
-];
+const activeLevelId = computed(() => {
+  if (route.path.includes('level-2')) return 'level-02';
+  return 'level-01';
+});
 
-onMounted(async () => {
-  logger.info('PLAYGROUND', 'Loading Level 1: Perimeter Discovery');
-  const levelDef = getLevelById('level-01');
+const activeLevelNum = computed(() => {
+  return activeLevelId.value === 'level-02' ? 2 : 1;
+});
+
+const breadcrumbItems = computed(() => [
+  { label: 'Home', to: '/' },
+  { label: 'Playground', to: '/playground' },
+  { label: activeLevelId.value === 'level-02' ? 'Level 2: Service Exploitation' : 'Level 1: Subnet Recon' },
+]);
+
+const loadCurrentLevel = async () => {
+  logger.info('PLAYGROUND', `Loading ${activeLevelId.value}`);
+  const levelDef = getLevelById(activeLevelId.value);
   await levelStore.initLevel(levelDef);
 
-  // Boot WASM Linux nodes with serial output stream wired to terminal
   await vmManager.bootLevelNodes(levelDef, (serialChunk) => {
     if (terminalRef.value && terminalRef.value.writeStream) {
       terminalRef.value.writeStream(serialChunk);
     }
   });
+
+  if (terminalRef.value) {
+    terminalRef.value.clearTerminal();
+  }
+};
+
+onMounted(async () => {
+  await loadCurrentLevel();
+});
+
+watch(activeLevelId, async () => {
+  await loadCurrentLevel();
 });
 
 onUnmounted(() => {
@@ -50,22 +73,15 @@ onUnmounted(() => {
 
 const handleToolExecute = (cmdStr) => {
   if (terminalRef.value) {
-    terminalRef.value.writeCommand(cmdStr, true);
+    const hasPlaceholder = cmdStr.includes('<') && cmdStr.includes('>');
+    terminalRef.value.writeCommand(cmdStr, !hasPlaceholder);
   }
 };
 
 const handleConfirmReset = async () => {
   isResetModalOpen.value = false;
   await levelStore.resetLevel();
-  const levelDef = getLevelById('level-01');
-  await vmManager.bootLevelNodes(levelDef, (serialChunk) => {
-    if (terminalRef.value && terminalRef.value.writeStream) {
-      terminalRef.value.writeStream(serialChunk);
-    }
-  });
-  if (terminalRef.value) {
-    terminalRef.value.clearTerminal();
-  }
+  await loadCurrentLevel();
 };
 </script>
 
@@ -78,10 +94,10 @@ const handleConfirmReset = async () => {
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div class="space-y-1">
           <h1 class="text-2xl sm:text-4xl tracking-[0.16em] uppercase font-bold text-glow text-[var(--color-primary)] font-display">
-            RED-TEAMING PLAYGROUND // LEVEL 1
+            RED-TEAMING PLAYGROUND // LEVEL {{ activeLevelNum }}
           </h1>
           <p class="text-xs sm:text-sm text-[var(--color-secondary)]">
-            Perimeter discovery & unauthenticated service exposure slice running real Linux VMs in WASM.
+            {{ levelStore.levelData?.description }}
           </p>
         </div>
 
@@ -93,7 +109,7 @@ const handleConfirmReset = async () => {
 
           <Button variant="danger" size="sm" @click="isResetModalOpen = true">
             <template #icon-left><RotateCcw class="w-4 h-4" /></template>
-            RESET LEVEL 1
+            RESET LEVEL {{ activeLevelNum }}
           </Button>
         </div>
       </div>
@@ -144,7 +160,7 @@ const handleConfirmReset = async () => {
     <!-- Reset Confirmation Modal -->
     <Modal
       v-model="isResetModalOpen"
-      title="RESET LEVEL 1 PROGRESS"
+      title="RESET LEVEL PROGRESS"
       subtitle="Inline Confirmation Protocol"
       confirm-text="CONFIRM RESET"
       cancel-text="CANCEL"
@@ -153,7 +169,7 @@ const handleConfirmReset = async () => {
     >
       <div class="space-y-3 font-code text-xs text-[var(--color-danger)]">
         <p class="font-bold">
-          WARNING: Resetting Level 1 will clear all revealed hints, submitted flags, and reset VM state to clean boot defaults.
+          WARNING: Resetting Level {{ activeLevelNum }} will clear all revealed hints, discovered target hosts, submitted flags, and reset VM state.
         </p>
         <p class="text-[var(--color-body)]">Are you sure you want to proceed?</p>
       </div>

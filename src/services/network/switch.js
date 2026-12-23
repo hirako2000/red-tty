@@ -1,5 +1,6 @@
 import { logger } from '@/services/logger.js';
 import { vmStore } from '@/stores/vmStore.js';
+import { vmManager } from '@/services/vm/manager.js';
 
 class VirtualNetworkSwitch {
   constructor() {
@@ -85,8 +86,15 @@ class VirtualNetworkSwitch {
 
   /**
    * Virtual network ping handler from attacker-1 to target host.
+   * Delegates to active LevelHandler if available.
    */
   pingHost(senderId, targetIp, count = 2) {
+    const handler = vmManager.getLevelHandler();
+    if (handler && handler.onPingHost) {
+      const res = handler.onPingHost(senderId, targetIp, count, vmStore);
+      if (res) return res;
+    }
+
     let targetNode = null;
     for (const node of this.nodes.values()) {
       if (node.ip === targetIp) {
@@ -114,8 +122,15 @@ class VirtualNetworkSwitch {
 
   /**
    * Virtual HTTP / TCP probe handler against target host port with distinct route responses.
+   * Delegates to active LevelHandler if available.
    */
   probeService(senderId, targetIp, port, path = '/') {
+    const handler = vmManager.getLevelHandler();
+    if (handler && handler.onProbeService) {
+      const res = handler.onProbeService(senderId, targetIp, port, path, vmStore);
+      if (res) return res;
+    }
+
     let targetNode = null;
     for (const node of this.nodes.values()) {
       if (node.ip === targetIp) {
@@ -130,94 +145,6 @@ class VirtualNetworkSwitch {
     }
 
     this.emitTelemetry(senderId, targetNode.id, 'TCP', 128, `TCP Connect ${targetIp}:${port}${path}`);
-
-    const cleanPath = path.startsWith('/') ? path : `/${path}`;
-
-    if (port === 8080 || port === '8080') {
-      if (cleanPath === '/flag') {
-        const flagValue = 'FLAG{p3rim3t3r_d1scov3ry_b2a79}';
-        logger.info('NET:switch', `HTTP 200 OK from ${targetIp}:${port}/flag -> Delivered Flag`);
-        vmStore.setNodeCompromised(targetNode.id, true);
-        return {
-          status: 200,
-          headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Server': 'HTTP-Debug-Daemon/1.0.4',
-            'Access-Control-Allow-Origin': '*',
-          },
-          body: flagValue,
-        };
-      }
-
-      if (cleanPath === '/status') {
-        logger.info('NET:switch', `HTTP 200 OK from ${targetIp}:${port}/status`);
-        return {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Server': 'HTTP-Debug-Daemon/1.0.4',
-          },
-          body: JSON.stringify(
-            {
-              node: 'target-1',
-              status: 'ONLINE',
-              uptime: '23 hours, 14 mins',
-              cpu_load: '0.12',
-              memory_used: '48MB / 256MB',
-              active_services: ['http-debug-8080'],
-            },
-            null,
-            2
-          ),
-        };
-      }
-
-      if (cleanPath === '/info') {
-        logger.info('NET:switch', `HTTP 200 OK from ${targetIp}:${port}/info`);
-        return {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Server': 'HTTP-Debug-Daemon/1.0.4',
-          },
-          body: JSON.stringify(
-            {
-              hostname: 'target-1.local',
-              ip: '10.10.1.20',
-              subnet: '10.10.1.0/24',
-              os: 'Linux 6.1.0-embedded-target',
-              debug_mode: true,
-              unauthenticated_routes: ['/status', '/info', '/flag'],
-            },
-            null,
-            2
-          ),
-        };
-      }
-
-      if (cleanPath === '/' || cleanPath === '/index.html') {
-        logger.info('NET:switch', `HTTP 200 OK from ${targetIp}:${port}/ -> Exposed Index Banner`);
-        return {
-          status: 200,
-          headers: {
-            'Content-Type': 'text/html; charset=utf-8',
-            'Server': 'HTTP-Debug-Daemon/1.0.4',
-            'X-Debug-Mode': 'Enabled (Unauthenticated)',
-          },
-          body: '<html><body><h1>Target-1 Diagnostic Endpoint</h1><p>Available routes: /status, /info</p></body></html>',
-        };
-      }
-
-      logger.warn('NET:switch', `HTTP 404 Not Found from ${targetIp}:${port}${cleanPath}`);
-      return {
-        status: 404,
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Server': 'HTTP-Debug-Daemon/1.0.4',
-        },
-        body: `404 Not Found: Route "${cleanPath}" does not exist on Target-1 HTTP Debug Daemon.`,
-      };
-    }
 
     return { status: 404, headers: {}, body: 'Port open, but endpoint not found.' };
   }

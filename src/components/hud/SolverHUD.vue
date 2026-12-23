@@ -11,6 +11,17 @@ const emit = defineEmits(['open-reset-modal']);
 const isConfirmModalOpen = ref(false);
 const pendingMode = ref('step');
 
+const metadata = computed(() => {
+  return levelStore.levelData?.solverMetadata || {
+    subtitle: '// EXECUTES REAL COMMANDS IN ATTACKER PTY',
+    modalSubtitle: 'Real-Time Command Sequence',
+    modalConfirmMessage: 'CONFIRMATION REQUIRED: This will send real security commands into attacker-1 PTY serial interface.',
+    modalConfirmText: 'RUN SOLVER',
+    completeTitle: 'LEVEL ACCOMPLISHED & VERIFIED',
+    completeDesc: 'You have successfully completed this level.',
+  };
+});
+
 const sequenceLength = computed(() => {
   return levelStore.levelData?.solverSequence?.length || 3;
 });
@@ -56,7 +67,7 @@ const triggerReset = () => {
           REAL-TIME GUIDED & AUTO-PLAY SOLVER
         </h3>
         <p class="text-xs text-[var(--color-secondary)]">
-          // EXECUTES REAL EXPLOIT COMMANDS IN ATTACKER PTY AGAINST TARGET HOST
+          {{ metadata.subtitle }}
         </p>
       </div>
 
@@ -103,16 +114,16 @@ const triggerReset = () => {
       <div class="space-y-1">
         <div class="text-xs font-bold text-[var(--color-primary)] text-glow uppercase flex items-center gap-2">
           <CheckCircle2 class="w-4 h-4 text-[var(--color-primary)]" />
-          LEVEL 1 ACCOMPLISHED & VERIFIED
+          {{ metadata.completeTitle }}
         </div>
         <p class="text-[11px] text-[var(--color-secondary)]">
-          You have successfully retrieved and verified the root proof flag for Level 1. Reset level to replay.
+          {{ metadata.completeDesc }}
         </p>
       </div>
 
       <Button variant="danger" size="md" @click="triggerReset">
         <template #icon-left><RotateCcw class="w-4 h-4" /></template>
-        RESET LEVEL 1
+        RESET LEVEL
       </Button>
     </div>
 
@@ -202,15 +213,15 @@ const triggerReset = () => {
     <Modal
       v-model="isConfirmModalOpen"
       title="AUTHORIZE REAL SOLVER EXECUTION"
-      subtitle="Real-Time Exploit Sequence"
-      confirm-text="RUN EXPLOIT"
+      :subtitle="metadata.modalSubtitle"
+      :confirm-text="metadata.modalConfirmText"
       cancel-text="CANCEL"
       confirm-variant="primary"
       @confirm="confirmRunSolver"
     >
       <div class="space-y-3 font-code text-xs text-[var(--color-body)]">
         <p class="font-bold text-[var(--color-primary)]">
-          CONFIRMATION REQUIRED: This will send real security commands into attacker-1's PTY serial interface against target-1 (10.10.1.20).
+          {{ metadata.modalConfirmMessage }}
         </p>
         <p>
           Selected Mode: <strong class="text-[var(--color-primary)] uppercase">{{ pendingMode }} MODE</strong>

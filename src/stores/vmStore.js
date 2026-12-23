@@ -1,38 +1,64 @@
 import { reactive } from 'vue';
+import { TargetHost } from '@/models/TargetHost.js';
 import { logger } from '@/services/logger.js';
 
 export const vmStore = reactive({
-  // VM node states keyed by node id ('attacker-1', 'target-1')
-  nodes: {
-    'attacker-1': {
-      id: 'attacker-1',
-      name: 'Attacker Workstation (kali-lite)',
-      ip: '10.10.1.10',
-      mac: '52:54:00:10:10:10',
-      status: 'idle', // 'idle' | 'fetching' | 'booting' | 'ready' | 'error'
-      progress: 0,
-      statusMessage: 'Ready to boot',
-      error: null,
-      cpuUsage: 0,
-      memoryUsage: '0 MB',
-    },
-    'target-1': {
-      id: 'target-1',
-      name: 'Target Host (target-1)',
-      ip: '10.10.1.20',
-      mac: '52:54:00:10:10:20',
-      status: 'idle',
-      progress: 0,
-      statusMessage: 'Ready to boot',
-      error: null,
-      cpuUsage: 0,
-      memoryUsage: '0 MB',
-      isCompromised: false,
-    },
+  nodes: {},
+  activeTerminalNodeId: 'attacker-1',
+
+  initLevelNodes(levelDef) {
+    if (!levelDef || !levelDef.nodes) return;
+    this.nodes = {};
+    for (const nodeConfig of levelDef.nodes) {
+      const isAttacker = nodeConfig.role === 'attacker';
+      this.nodes[nodeConfig.id] = new TargetHost({
+        id: nodeConfig.id,
+        name: nodeConfig.name,
+        ip: nodeConfig.ip,
+        mac: nodeConfig.mac,
+        exposedPort: nodeConfig.exposedPort,
+        serviceName: nodeConfig.serviceName,
+        isDiscovered: isAttacker || !nodeConfig.blackBox,
+        isCompromised: false,
+      });
+      this.nodes[nodeConfig.id].status = 'ready';
+      this.nodes[nodeConfig.id].statusMessage = `Online on ${nodeConfig.ip}`;
+    }
+    logger.info('VMStore', `Initialized ${Object.keys(this.nodes).length} nodes for level ${levelDef.id}`);
   },
 
-  // Active terminal selected node ID
-  activeTerminalNodeId: 'attacker-1',
+  initDiscoveryState(discoveryMap) {
+    for (const [nodeId, isDiscovered] of Object.entries(discoveryMap || {})) {
+      if (vmStore.nodes[nodeId]) {
+        vmStore.nodes[nodeId].isDiscovered = isDiscovered;
+        if (isDiscovered) {
+          vmStore.nodes[nodeId].discoverAllPorts();
+        } else {
+          for (const s of vmStore.nodes[nodeId].services) {
+            s.isDiscovered = false;
+          }
+        }
+      }
+    }
+  },
+
+  setNodeDiscovered(nodeId, discovered = true) {
+    if (!vmStore.nodes[nodeId]) return;
+    vmStore.nodes[nodeId].isDiscovered = discovered;
+    logger.info(`[VM:${nodeId}]`, `Host discovery state updated to ${discovered}`);
+  },
+
+  setPortDiscovered(nodeId, port) {
+    if (!vmStore.nodes[nodeId]) return;
+    vmStore.nodes[nodeId].discoverPort(port);
+    logger.info(`[VM:${nodeId}]`, `Port ${port} discovered for node ${nodeId}`);
+  },
+
+  setAllPortsDiscovered(nodeId) {
+    if (!vmStore.nodes[nodeId]) return;
+    vmStore.nodes[nodeId].discoverAllPorts();
+    logger.info(`[VM:${nodeId}]`, `All ports discovered for node ${nodeId}`);
+  },
 
   setNodeStatus(nodeId, status, progress = 0, statusMessage = '') {
     if (!vmStore.nodes[nodeId]) return;
@@ -41,12 +67,14 @@ export const vmStore = reactive({
     if (statusMessage) {
       vmStore.nodes[nodeId].statusMessage = statusMessage;
     }
-    logger.debug(`[VM:${nodeId}]`, `Status updated to ${status} (${progress}%) - ${statusMessage}`);
   },
 
   setNodeCompromised(nodeId, compromised = true) {
     if (!vmStore.nodes[nodeId]) return;
     vmStore.nodes[nodeId].isCompromised = compromised;
+    if (compromised) {
+      vmStore.nodes[nodeId].discoverAllPorts();
+    }
     logger.info(`[VM:${nodeId}]`, `Compromised state set to ${compromised}`);
   },
 

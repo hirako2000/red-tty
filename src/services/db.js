@@ -71,6 +71,23 @@ export async function getLevelProgress(levelId) {
 }
 
 /**
+ * Returns the level ID of the first non-completed level ('level-01', 'level-02', etc.).
+ */
+export async function getFirstIncompleteLevelId() {
+  const level1Progress = await getLevelProgress('level-01');
+  if (!level1Progress.status || !level1Progress.status.includes('solved')) {
+    return 'level-01';
+  }
+
+  const level2Progress = await getLevelProgress('level-02');
+  if (!level2Progress.status || !level2Progress.status.includes('solved')) {
+    return 'level-02';
+  }
+
+  return 'level-01';
+}
+
+/**
  * Saves level progress for a specific level ID.
  * Sanitizes input objects to plain POJOs to prevent DataCloneError from Vue Reactive Proxies.
  * @param {string} levelId

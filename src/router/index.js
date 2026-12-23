@@ -3,6 +3,7 @@ import HomeView from '@/views/HomeView.vue';
 import AboutView from '@/views/pages/AboutView.vue';
 import PlaygroundView from '@/views/pages/PlaygroundView.vue';
 import MissionsView from '@/views/pages/MissionsView.vue';
+import { getFirstIncompleteLevelId } from '@/services/db.js';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -24,11 +25,21 @@ const router = createRouter({
     },
     {
       path: '/playground',
-      redirect: '/playground/level-1',
+      name: 'playground-root',
+      beforeEnter: async (to, from, next) => {
+        const nextLevelId = await getFirstIncompleteLevelId();
+        const targetPath = nextLevelId === 'level-02' ? '/playground/level-2' : '/playground/level-1';
+        next(targetPath);
+      },
     },
     {
       path: '/playground/level-1',
       name: 'playground-level-1',
+      component: PlaygroundView,
+    },
+    {
+      path: '/playground/level-2',
+      name: 'playground-level-2',
       component: PlaygroundView,
     },
   ],

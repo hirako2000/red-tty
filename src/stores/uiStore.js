@@ -4,6 +4,7 @@ export const uiStore = reactive({
   // Info drawer state
   infoDrawer: {
     isOpen: false,
+    key: null,
     entryKey: null,
     title: '',
     description: '',
@@ -32,6 +33,7 @@ export const uiStore = reactive({
 
   openInfoDrawer(entryKey, infoObj) {
     uiStore.infoDrawer.isOpen = true;
+    uiStore.infoDrawer.key = entryKey;
     uiStore.infoDrawer.entryKey = entryKey;
     uiStore.infoDrawer.title = infoObj?.title || entryKey;
     uiStore.infoDrawer.description = infoObj?.description || infoObj?.text || '';

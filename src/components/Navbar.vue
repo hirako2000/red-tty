@@ -38,7 +38,7 @@ const closeMobileMenu = () => {
         </router-link>
 
         <router-link
-          to="/playground/level-1"
+          to="/playground"
           :class="[
             'px-2 py-1 transition-colors hover:text-[var(--color-primary)] shrink-0 cursor-pointer',
             route.path.startsWith('/playground') ? 'text-[var(--color-primary)] font-bold text-glow' : '',
@@ -158,7 +158,7 @@ const closeMobileMenu = () => {
           </router-link>
 
           <router-link
-            to="/playground/level-1"
+            to="/playground"
             class="block p-3.5 border border-[var(--color-muted)] text-[var(--color-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-dim)] chamfer-sm cursor-pointer font-bold text-sm"
             @click="closeMobileMenu"
           >

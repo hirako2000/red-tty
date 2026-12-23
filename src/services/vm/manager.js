@@ -1,15 +1,18 @@
 import { V86VMDriver } from './v86Driver.js';
 import { logger } from '@/services/logger.js';
-import { vmStore } from '@/stores/vmStore.js';
+import { getLevelHandler } from '@/levels/index.js';
 
 class VMManager {
   constructor() {
     this.drivers = new Map(); // nodeId -> V86VMDriver instance
+    this.activeLevelHandler = null;
   }
 
   async bootLevelNodes(levelDef, onAttackerSerialOutput) {
     logger.info('VM:Manager', `Booting nodes for level ${levelDef.id}`);
     this.destroyAll();
+
+    this.activeLevelHandler = getLevelHandler(levelDef.id);
 
     for (const nodeConfig of levelDef.nodes) {
       const driver = new V86VMDriver(nodeConfig);
@@ -23,6 +26,10 @@ class VMManager {
         logger.error('VM:Manager', `Error booting node ${nodeConfig.id}`, err);
       }
     }
+  }
+
+  getLevelHandler() {
+    return this.activeLevelHandler;
   }
 
   getDriver(nodeId) {

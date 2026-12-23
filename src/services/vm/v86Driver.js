@@ -2,6 +2,7 @@ import { logger } from '@/services/logger.js';
 import { vmStore } from '@/stores/vmStore.js';
 import { levelStore } from '@/stores/levelStore.js';
 import { networkSwitch } from '@/services/network/switch.js';
+import { vmManager } from '@/services/vm/manager.js';
 
 /**
  * Dynamically loads the browser UMD script for v86 from same-origin public/v86/libv86.js.
@@ -50,23 +51,27 @@ export class V86VMDriver {
     // Stateful Virtual Filesystem & Shell State
     this.cwd = '/root';
     this.history = [];
-    this.vfs = {
+
+    const defaultRootChildren = nodeConfig.rootChildren || {
+      'notes.txt': {
+        type: 'file',
+        content: `Attacker Workstation (${this.id}) — Kali Lite Edition\nTarget Subnet Range: 10.10.1.0/24\nPerform network sweeps and audit exposed TCP services.\n`,
+      },
+      'tools': {
+        type: 'dir',
+        children: {
+          'recon.sh': { type: 'file', content: '#!/bin/sh\nnmap -sn 10.10.1.0/24\n' },
+        },
+      },
+    };
+
+    this.vfs = nodeConfig.vfs || {
       '/': {
         type: 'dir',
         children: {
           root: {
             type: 'dir',
-            children: {
-              'flag.txt': { type: 'file', content: 'find the flag!\n' },
-              'notes.txt': { type: 'file', content: 'Target host suspected at 10.10.1.20.\nCheck exposed HTTP debug endpoint on port 8080.\n' },
-              'tools': {
-                type: 'dir',
-                children: {
-                  'recon.sh': { type: 'file', content: '#!/bin/sh\nping -c 2 10.10.1.20\ncurl -i http://10.10.1.20:8080/\n' },
-                  'exploit.py': { type: 'file', content: '# Exploit helper for port 8080 debug route\nimport urllib.request\nprint(urllib.request.urlopen("http://10.10.1.20:8080/flag").read().decode())\n' },
-                },
-              },
-            },
+            children: defaultRootChildren,
           },
           tmp: { type: 'dir', children: {} },
           var: { type: 'dir', children: { log: { type: 'dir', children: {} } } },
@@ -174,7 +179,12 @@ export class V86VMDriver {
       return { completed: buffer, matches: [] };
     }
 
-    if (arg.includes('/fl') || arg.includes('/sta') || arg.includes('/inf')) {
+    if (arg.includes('/fl') || arg.includes('/sta') || arg.includes('/inf') || arg.includes('/inv')) {
+      if ('/inventory'.startsWith(arg) || arg.endsWith('/inv')) {
+        const slashIdx = arg.lastIndexOf('/');
+        const fullArg = arg.slice(0, slashIdx + 1) + 'inventory ';
+        return { completed: cmdPrefix + fullArg, matches: ['/inventory'] };
+      }
       if ('/flag'.startsWith(arg) || arg.endsWith('/fl') || arg.endsWith('/fla')) {
         const slashIdx = arg.lastIndexOf('/');
         const fullArg = arg.slice(0, slashIdx + 1) + 'flag ';
@@ -185,15 +195,14 @@ export class V86VMDriver {
         const fullArg = arg.slice(0, slashIdx + 1) + 'info ';
         return { completed: cmdPrefix + fullArg, matches: ['/info'] };
       }
-      if ('/status'.startsWith(arg) || arg.endsWith('/st') || arg.endsWith('/stat')) {
-        const slashIdx = arg.lastIndexOf('/');
-        const fullArg = arg.slice(0, slashIdx + 1) + 'status ';
-        return { completed: cmdPrefix + fullArg, matches: ['/status'] };
-      }
     }
 
-    if ('10.10.1.20'.startsWith(arg)) {
-      return { completed: cmdPrefix + '10.10.1.20 ', matches: ['10.10.1.20'] };
+    if ('10.10.1.20'.startsWith(arg) || '10.10.1.30'.startsWith(arg) || '10.10.1.40'.startsWith(arg) || '10.10.1.0/24'.startsWith(arg)) {
+      const matches = ['10.10.1.20', '10.10.1.30', '10.10.1.40', '10.10.1.0/24'].filter((m) => m.startsWith(arg));
+      if (matches.length === 1) {
+        return { completed: cmdPrefix + matches[0] + ' ', matches };
+      }
+      return { completed: buffer, matches };
     }
 
     const lastSlashIdx = arg.lastIndexOf('/');
@@ -270,9 +279,12 @@ export class V86VMDriver {
       setTimeout(() => {
         this.isBooted = true;
         vmStore.setNodeStatus(this.id, 'ready', 100, `Online on ${this.ip}`);
-        if (levelStore.status.includes('solved')) {
-          vmStore.setNodeCompromised('target-1', true);
+
+        const handler = vmManager.getLevelHandler();
+        if (handler && handler.onInitLevel) {
+          handler.onInitLevel(levelStore, vmStore);
         }
+
         logger.info(`[VM:${this.id}]`, `Linux instance ready on ${this.ip}`);
 
         if (this.id === 'attacker-1' && this.onSerialOutput) {
@@ -413,9 +425,6 @@ export class V86VMDriver {
           output += `cat: ${pathArg}: Is a directory\r\n`;
         } else {
           output += `${node.content.replace(/\n/g, '\r\n')}`;
-          if (node.content.includes('FLAG{')) {
-            levelStore.completeStep(3);
-          }
         }
       }
     } else if (mainTool === 'echo') {
@@ -446,13 +455,13 @@ export class V86VMDriver {
         const countMatch = cmd.match(/-c\s*(\d+)/);
         const count = countMatch ? parseInt(countMatch[1], 10) : 2;
 
-        if (targetArg === '10.10.1.20' || targetArg === 'target-1') {
-          output += `PING 10.10.1.20 (10.10.1.20) 56(84) bytes of data.\r\n`;
-          const pingResult = networkSwitch.pingHost(this.id, '10.10.1.20', count);
+        output += `PING ${targetArg} (${targetArg}) 56(84) bytes of data.\r\n`;
+        const pingResult = networkSwitch.pingHost(this.id, targetArg, count);
+        if (pingResult.success) {
           for (let i = 1; i <= pingResult.replies; i++) {
-            output += `64 bytes from 10.10.1.20: icmp_seq=${i} ttl=${pingResult.ttl} time=${pingResult.timeMs} ms\r\n`;
+            output += `64 bytes from ${targetArg}: icmp_seq=${i} ttl=${pingResult.ttl} time=${pingResult.timeMs} ms\r\n`;
           }
-          output += `\r\n--- 10.10.1.20 ping statistics ---\r\n${count} packets transmitted, ${count} received, 0% packet loss, time ${count * 100}ms\r\nrtt min/avg/max/mdev = 0.450/0.450/0.450/0.000 ms\r\n`;
+          output += `\r\n--- ${targetArg} ping statistics ---\r\n${count} packets transmitted, ${count} received, 0% packet loss, time ${count * 100}ms\r\nrtt min/avg/max/mdev = 0.450/0.450/0.450/0.000 ms\r\n`;
 
           // Accomplish Step 1: Recon Liveness
           levelStore.completeStep(0);
@@ -488,32 +497,18 @@ export class V86VMDriver {
           }
         }
 
-        if (host === '10.10.1.20' || host === 'target-1') {
-          const res = networkSwitch.probeService(this.id, '10.10.1.20', port, path);
+        const res = networkSwitch.probeService(this.id, host, port, path);
+        if (res && res.status !== 503) {
           if (isHeaderOnly) {
             output += `HTTP/1.1 ${res.status} ${res.status === 200 ? 'OK' : 'Not Found'}\r\n`;
-            for (const [k, v] of Object.entries(res.headers)) {
+            for (const [k, v] of Object.entries(res.headers || {})) {
               output += `${k}: ${v}\r\n`;
             }
             output += `\r\n`;
           }
           output += `${res.body}\r\n`;
-
-          // Step detection: /flag (Step 4), /info (Step 3), root / (Step 2)
-          if (path === '/flag' || path === 'flag') {
-            levelStore.completeStep(3);
-            levelStore.submitFlag(res.body);
-          } else if (path === '/info' || path === 'info') {
-            levelStore.completeStep(2);
-          } else {
-            levelStore.completeStep(1);
-          }
-        } else if (host === '10.10.1.10' || host === 'localhost' || host === '127.0.0.1') {
-          output += `curl: (7) Failed to connect to ${host} port ${port}: Connection refused\r\n`;
-        } else if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
-          output += `curl: (7) Failed to connect to ${host} port ${port}: No route to host\r\n`;
         } else {
-          output += `curl: (6) Could not resolve host: ${host}\r\n`;
+          output += `curl: (7) Failed to connect to ${host} port ${port}: Connection refused / No route to host\r\n`;
         }
       }
     } else if (mainTool === 'nc' || mainTool === 'netcat') {
@@ -525,41 +520,32 @@ export class V86VMDriver {
         output += `nc: usage: nc [-options] hostname port[s] [ports] ...\r\n`;
       } else {
         const port = parseInt(portArg, 10);
-        if (hostArg === '10.10.1.20' || hostArg === 'target-1') {
-          if (port === 8080) {
-            const res = networkSwitch.probeService(this.id, '10.10.1.20', port, '/');
-            output += `Connection to 10.10.1.20 8080 port [tcp/*] succeeded!\r\n`;
-            output += `${res.body}\r\n`;
-            levelStore.completeStep(1);
-          } else {
-            output += `nc: connect to 10.10.1.20 port ${port} (tcp) failed: Connection refused\r\n`;
-          }
-        } else if (/^\d+\.\d+\.\d+\.\d+$/.test(hostArg)) {
-          output += `nc: connect to ${hostArg} port ${port} (tcp) failed: No route to host\r\n`;
+        const res = networkSwitch.probeService(this.id, hostArg, port, '/');
+        if (res && res.status !== 503) {
+          output += `Connection to ${hostArg} ${port} port [tcp/*] succeeded!\r\n`;
+          output += `${res.body}\r\n`;
         } else {
-          output += `nc: getaddrinfo for host "${hostArg}" port ${port}: Name or service not known\r\n`;
+          output += `nc: connect to ${hostArg} port ${port} (tcp) failed: Connection refused / No route to host\r\n`;
         }
       }
     } else if (mainTool === 'nmap') {
       const targetArg = parts.find((p) => p !== 'nmap' && !p.startsWith('-'));
       if (!targetArg) {
         output += `You must specify at least one target to scan.\r\nUsage: nmap [Scan Types] [Options] {target specification}\r\n`;
-      } else if (targetArg === '10.10.1.20' || targetArg === 'target-1' || targetArg === '10.10.1.0/24') {
-        output += `Starting Nmap 7.93 ( https://nmap.org ) at 2026-12-22 16:00 UTC\r\n`;
-        output += `Nmap scan report for 10.10.1.20\r\n`;
-        output += `Host is up (0.00045s latency).\r\n`;
-        output += `Not shown: 999 closed tcp ports (reset)\r\n`;
-        output += `PORT     STATE SERVICE\r\n`;
-        output += `8080/tcp open  http-debug\r\n\r\n`;
-        output += `Nmap done: 1 IP address (1 host up) scanned in 0.12 seconds\r\n`;
-        levelStore.completeStep(0);
-        levelStore.completeStep(1);
-      } else if (/^\d+\.\d+\.\d+\.\d+$/.test(targetArg)) {
-        output += `Starting Nmap 7.93 ( https://nmap.org )\r\n`;
-        output += `Note: Host ${targetArg} seems down. If it is really up, but blocking ping probes, try -Pn\r\n`;
-        output += `Nmap done: 1 IP address (0 hosts up) scanned in 2.05 seconds\r\n`;
+      } else if (targetArg === '10.10.1.0/24' || targetArg === '10.10.1.0-254') {
+        output += `Starting Nmap 7.93 ( https://nmap.org ) at 2026-12-23 12:00 UTC\r\n`;
+        output += `Nmap scan report for 10.10.1.20 (target-1)\r\nHost is up (0.00045s latency).\r\nPORT     STATE SERVICE\r\n8080/tcp open  http-inventory\r\n\r\n`;
+        output += `Nmap scan report for 10.10.1.30 (target-2)\r\nHost is up (0.00042s latency).\r\nPORT     STATE SERVICE\r\n5432/tcp open  postgresql\r\n\r\n`;
+        output += `Nmap scan report for 10.10.1.40 (target-3)\r\nHost is up (0.00048s latency).\r\nPORT     STATE SERVICE\r\n3000/tcp open  ppp-api\r\n\r\n`;
+        output += `Nmap done: 256 IP addresses (4 hosts up) scanned in 0.42 seconds\r\n`;
+      } else if (targetArg === '10.10.1.20' || targetArg === 'target-1') {
+        output += `Starting Nmap 7.93 ( https://nmap.org )\r\nNmap scan report for 10.10.1.20\r\nHost is up (0.00045s latency).\r\nPORT     STATE SERVICE\r\n8080/tcp open  http-inventory\r\nNmap done: 1 IP address (1 host up) scanned in 0.12 seconds\r\n`;
+      } else if (targetArg === '10.10.1.30' || targetArg === 'target-2') {
+        output += `Starting Nmap 7.93 ( https://nmap.org )\r\nNmap scan report for 10.10.1.30\r\nHost is up (0.00042s latency).\r\nPORT     STATE SERVICE\r\n5432/tcp open  postgresql\r\nNmap done: 1 IP address (1 host up) scanned in 0.12 seconds\r\n`;
+      } else if (targetArg === '10.10.1.40' || targetArg === 'target-3') {
+        output += `Starting Nmap 7.93 ( https://nmap.org )\r\nNmap scan report for 10.10.1.40\r\nHost is up (0.00048s latency).\r\nPORT     STATE SERVICE\r\n3000/tcp open  ppp-api\r\nNmap done: 1 IP address (1 host up) scanned in 0.12 seconds\r\n`;
       } else {
-        output += `Failed to resolve "${targetArg}".\r\nWARNING: No targets were specified, so 0 hosts scanned.\r\n`;
+        output += `Starting Nmap 7.93 ( https://nmap.org )\r\nNote: Host ${targetArg} seems down.\r\nNmap done: 1 IP address (0 hosts up) scanned in 2.05 seconds\r\n`;
       }
     } else if (mainTool === 'whoami' || mainTool === 'id') {
       output += mainTool === 'whoami' ? 'root\r\n' : 'uid=0(root) gid=0(root) groups=0(root)\r\n';
@@ -612,6 +598,11 @@ export class V86VMDriver {
         this.createVNode(norm, 'file', cleanText + '\n');
       }
       output = '';
+    }
+
+    const handler = vmManager.getLevelHandler();
+    if (handler && handler.onExecuteCommand) {
+      await handler.onExecuteCommand(this.id, cmd, output, levelStore, vmStore);
     }
 
     output += this.getPrompt();

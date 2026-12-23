@@ -1,23 +1,33 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, computed } from 'vue';
+import { getFirstIncompleteLevelId } from '@/services/db.js';
 import Button from '@/components/Button.vue';
 import Card from '@/components/Card.vue';
 import Grid from '@/components/Grid.vue';
 import {
   ArrowRight,
-  Zap,
   Cpu,
-  ShieldAlert,
   Target,
   Terminal as TerminalIcon,
   Play,
   HelpCircle,
-  Award,
-  CheckCircle2,
   Wifi,
-  Layers,
   FileText
 } from '@lucide/vue';
+
+const currentIncompleteLevelId = ref('level-01');
+
+onMounted(async () => {
+  currentIncompleteLevelId.value = await getFirstIncompleteLevelId();
+});
+
+const nextLevelNum = computed(() => {
+  return currentIncompleteLevelId.value === 'level-02' ? 2 : 1;
+});
+
+const nextLevelUrl = computed(() => {
+  return currentIncompleteLevelId.value === 'level-02' ? '/playground/level-2' : '/playground/level-1';
+});
 
 const gameFeatures = [
   {
@@ -61,21 +71,21 @@ const gameFeatures = [
 const levelSteps = [
   {
     step: '01',
-    title: 'Recon & Host Discovery',
-    command: 'ping -c 2 10.10.1.20',
-    desc: 'Send ICMP echo requests across the 10.10.1.0/24 virtual subnet to discover liveness on the black-box target node.',
+    title: 'Subnet Range Discovery',
+    command: 'nmap -sn <subnet-range>',
+    desc: 'Perform a ping sweep across the subnet CIDR range 10.10.1.0/24 to discover all active target host IP addresses.',
   },
   {
     step: '02',
-    title: 'Service & Port Enumeration',
-    command: 'curl -i http://10.10.1.20:8080/',
-    desc: 'Probe open HTTP ports to inspect daemon banners, response headers, and unauthenticated diagnostic routes.',
+    title: 'Host Reachability Verification',
+    command: 'ping -c 2 <target-ip>',
+    desc: 'Send ICMP echo request packets to verify specific reachability and round-trip latency to a discovered target IP.',
   },
   {
     step: '03',
-    title: 'Exploitation & Flag Retrieval',
-    command: 'curl http://10.10.1.20:8080/flag',
-    desc: 'Exploit the unauthenticated debug route to retrieve /root/flag.txt and submit the proof artifact to mark target as COMPROMISED.',
+    title: 'TCP Port & Service Audit',
+    command: 'nmap <target-ip>',
+    desc: 'Audit listening TCP ports and identify exposed services across the discovered target hosts.',
   },
 ];
 </script>
@@ -87,7 +97,7 @@ const levelSteps = [
       <div class="space-y-4 max-w-3xl">
         <div class="inline-flex items-center gap-2 text-xs tracking-[0.22em] text-[var(--color-secondary)] font-code">
           <span class="inline-block w-2 h-2 rounded-full bg-[var(--color-primary)] animate-ping"></span>
-          <span>RED TTY // LEVEL 1 READY</span>
+          <span>RED TTY // LEVEL {{ nextLevelNum }} READY</span>
         </div>
 
         <h1 class="text-4xl sm:text-6xl lg:text-7xl tracking-[0.14em] uppercase text-glow font-bold leading-tight text-[var(--color-primary)] font-display">
@@ -104,9 +114,9 @@ const levelSteps = [
 
         <!-- CTA Buttons -->
         <div class="flex flex-wrap items-center gap-4 pt-4">
-          <router-link to="/playground/level-1">
+          <router-link :to="nextLevelUrl">
             <Button variant="primary" size="lg">
-              START LEVEL 1 PLAYGROUND
+              START LEVEL {{ nextLevelNum }} PLAYGROUND
               <template #icon-right><ArrowRight class="w-4 h-4" /></template>
             </Button>
           </router-link>
@@ -120,32 +130,29 @@ const levelSteps = [
         </div>
       </div>
 
-      <!-- Quick Level 1 Telemetry Card -->
+      <!-- Active Level Telemetry Card -->
       <div class="hud-panel-bright chamfer-md p-5 space-y-3 min-w-[260px] shrink-0 font-code border-[var(--color-primary)]">
         <div class="flex items-center justify-between border-b border-[var(--color-muted)] pb-2 text-xs font-bold text-[var(--color-primary)] uppercase">
           <span>ACTIVE LAB</span>
-          <span class="px-1.5 py-0.5 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] text-[10px] chamfer-sm">LEVEL 01</span>
+          <span class="px-1.5 py-0.5 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] text-[10px] chamfer-sm">LEVEL 0{{ nextLevelNum }}</span>
         </div>
 
         <div class="space-y-1.5 text-xs">
           <div class="flex justify-between text-[11px] text-[var(--color-secondary)]">
-            <span>TARGET HOST:</span> <strong class="text-[var(--color-primary)]">10.10.1.20</strong>
-          </div>
-          <div class="flex justify-between text-[11px] text-[var(--color-secondary)]">
             <span>SUBNET:</span> <strong class="text-[var(--color-primary)]">10.10.1.0/24</strong>
           </div>
           <div class="flex justify-between text-[11px] text-[var(--color-secondary)]">
-            <span>EXPOSED PORT:</span> <strong class="text-[var(--color-primary)]">8080/tcp</strong>
+            <span>MODE:</span> <strong class="text-[var(--color-primary)]">{{ nextLevelNum === 1 ? 'Subnet Recon' : 'Service Exploitation' }}</strong>
           </div>
           <div class="flex justify-between text-[11px] text-[var(--color-secondary)]">
-            <span>DIFFICULTY:</span> <strong class="text-[var(--color-primary)]">Beginner (3-7 min)</strong>
+            <span>DIFFICULTY:</span> <strong class="text-[var(--color-primary)]">Beginner</strong>
           </div>
         </div>
 
         <div class="pt-2 border-t border-[var(--color-muted)]">
-          <router-link to="/playground/level-1" class="block w-full">
+          <router-link :to="nextLevelUrl" class="block w-full">
             <Button variant="primary" size="sm" class="w-full justify-center">
-              LAUNCH PLAYGROUND
+              LAUNCH LEVEL {{ nextLevelNum }}
             </Button>
           </router-link>
         </div>
@@ -179,12 +186,12 @@ const levelSteps = [
       </Grid>
     </section>
 
-    <!-- SECTION 2: HOW LEVEL 1 WORKS (3-STEP ATTACK FLOW) -->
+    <!-- SECTION 2: RECONNAISSANCE WORKFLOW -->
     <section class="space-y-6">
       <div class="flex items-center justify-between border-b border-[var(--color-muted)] pb-2">
         <h2 class="text-lg sm:text-xl tracking-[0.2em] uppercase flex items-center gap-2 text-glow text-[var(--color-primary)] font-display">
           <Target class="w-5 h-5 text-[var(--color-primary)]" />
-          [02] LEVEL 1 — 3-STEP ATTACK WORKFLOW
+          [02] LEVEL 1 — RECONNAISSANCE WORKFLOW
         </h2>
         <span class="text-xs text-[var(--color-subtle)] tracking-[0.14em] hidden sm:inline font-code">OFFENSIVE SEQUENCE</span>
       </div>
@@ -200,7 +207,7 @@ const levelSteps = [
               PHASE {{ s.step }}
             </span>
             <span class="px-2 py-0.5 border border-[var(--color-primary)] bg-[var(--color-primary-dim)] text-[10px] font-bold text-[var(--color-primary)] chamfer-sm uppercase">
-              ATTACK VECTOR
+              RECON VECTOR
             </span>
           </div>
 
@@ -223,17 +230,17 @@ const levelSteps = [
     <section class="hud-panel-bright chamfer-md p-8 sm:p-10 corner-ticks flex flex-col md:flex-row items-center justify-between gap-6">
       <div class="space-y-2 text-center md:text-left max-w-2xl">
         <h3 class="text-2xl sm:text-3xl tracking-[0.18em] uppercase font-bold text-[var(--color-primary)] text-glow font-display">
-          READY TO BREACH LEVEL 1 PERIMETER?
+          READY TO START LEVEL {{ nextLevelNum }}?
         </h3>
         <p class="font-code text-xs sm:text-sm text-[var(--color-secondary)]">
-          Boot the interactive terminal, scan 10.10.1.0/24 virtual subnet, and exploit the exposed debug endpoint.
+          Launch your interactive terminal, sweep the 10.10.1.0/24 subnet, and master hands-on offensive security.
         </p>
       </div>
 
       <div class="shrink-0 flex items-center gap-4">
-        <router-link to="/playground/level-1">
+        <router-link :to="nextLevelUrl">
           <Button variant="primary" size="lg">
-            ENTER LEVEL 1 PLAYGROUND
+            ENTER LEVEL {{ nextLevelNum }} PLAYGROUND
             <template #icon-right><ArrowRight class="w-4 h-4" /></template>
           </Button>
         </router-link>

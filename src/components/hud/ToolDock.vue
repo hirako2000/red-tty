@@ -1,19 +1,35 @@
 <script setup>
+import { computed } from 'vue';
 import { uiStore } from '@/stores/uiStore.js';
 import { levelStore } from '@/stores/levelStore.js';
+import { getInfoEntry } from '@/services/info/infoRegistry.js';
 import { Terminal, Play, Zap } from '@lucide/vue';
 import Button from '@/components/Button.vue';
 
 const emit = defineEmits(['execute-command']);
 
-const tools = [
-  { id: 'ping', label: 'ping 10.10.1.20', toolKey: 'ping', cmd: 'ping -c 2 10.10.1.20', desc: 'Recon host liveness' },
-  { id: 'curl-banner', label: 'curl -i 10.10.1.20:8080', toolKey: 'curl', cmd: 'curl -i http://10.10.1.20:8080/', desc: 'Inspect HTTP banner & routes' },
-  { id: 'curl-status', label: 'curl 10.10.1.20:8080/status', toolKey: 'curl', cmd: 'curl http://10.10.1.20:8080/status', desc: 'Query status route' },
-  { id: 'nc', label: 'nc 10.10.1.20 8080', toolKey: 'nc', cmd: 'nc 10.10.1.20 8080', desc: 'Raw TCP socket probe' },
-  { id: 'nmap', label: 'nmap 10.10.1.20', toolKey: null, cmd: 'nmap 10.10.1.20', desc: 'Scan target open ports' },
-  { id: 'id', label: 'id', toolKey: null, cmd: 'id', desc: 'Check current user' },
-];
+const tools = computed(() => {
+  if (levelStore.currentLevelId === 'level-02') {
+    return [
+      { id: 'ping', label: 'ping -c 2 <target-ip>', toolKey: 'ping', cmd: 'ping -c 2 <target-ip>', desc: 'Verify target host reachability' },
+      { id: 'curl-banner', label: 'curl -i http://<target-ip>:<port>/', toolKey: 'curl', cmd: 'curl -i http://<target-ip>:<port>/', desc: 'Inspect root HTTP server banner & headers' },
+      { id: 'curl-info', label: 'curl http://<target-ip>:<port>/<endpoint>', toolKey: 'curl', cmd: 'curl http://<target-ip>:<port>/<endpoint>', desc: 'Enumerate unauthenticated diagnostic route' },
+      { id: 'curl-flag', label: 'curl http://<target-ip>:<port>/<discovered-route>', toolKey: 'curl', cmd: 'curl http://<target-ip>:<port>/<discovered-route>', desc: 'Extract root proof flag' },
+      { id: 'nc', label: 'nc -v <target-ip> <port>', toolKey: 'nc', cmd: 'nc -v <target-ip> <port>', desc: 'Raw TCP socket connection' },
+      { id: 'id', label: 'id', toolKey: 'whoami', cmd: 'id', desc: 'Check shell user privileges' },
+    ];
+  }
+
+  // Level 1: Subnet Recon & Host Discovery (Zero Spoilers / Syntax Templates Only)
+  return [
+    { id: 'nmap-sn', label: 'nmap -sn <subnet-range>', toolKey: 'nmap', cmd: 'nmap -sn <subnet-range>', desc: 'Sweep subnet range for live host IPs' },
+    { id: 'nmap-host', label: 'nmap <target-ip>', toolKey: 'nmap', cmd: 'nmap <target-ip>', desc: 'Audit open TCP ports on discovered target host' },
+    { id: 'ping-host', label: 'ping -c 2 <target-ip>', toolKey: 'ping', cmd: 'ping -c 2 <target-ip>', desc: 'Verify specific host liveness' },
+    { id: 'nc-port', label: 'nc -v <target-ip> <port>', toolKey: 'nc', cmd: 'nc -v <target-ip> <port>', desc: 'Probe open TCP listening port' },
+    { id: 'curl-http', label: 'curl -i http://<target-ip>:<port>/', toolKey: 'curl', cmd: 'curl -i http://<target-ip>:<port>/', desc: 'Inspect web service HTTP banner' },
+    { id: 'whoami', label: 'whoami', toolKey: 'whoami', cmd: 'whoami', desc: 'Check workstation user' },
+  ];
+});
 
 const runCommand = (cmd) => {
   emit('execute-command', cmd);
@@ -21,9 +37,9 @@ const runCommand = (cmd) => {
 
 const triggerInfo = (toolKey) => {
   if (!toolKey) return;
-  const infoObj = levelStore.levelData?.infoEntries?.[toolKey];
-  if (infoObj) {
-    uiStore.openInfoDrawer(toolKey, infoObj);
+  const resolved = getInfoEntry(toolKey, levelStore.levelData);
+  if (resolved) {
+    uiStore.openInfoDrawer(toolKey, resolved);
   }
 };
 </script>
@@ -69,7 +85,7 @@ const triggerInfo = (toolKey) => {
         <div class="pt-1 flex justify-end">
           <Button variant="primary" size="sm" @click="runCommand(t.cmd)">
             <template #icon-left><Play class="w-3 h-3" /></template>
-            RUN IN PTY
+            INJECT PTY
           </Button>
         </div>
       </div>
