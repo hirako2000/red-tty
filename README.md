@@ -41,7 +41,7 @@ Access the live playground instantly in your browser:
 | Level | Title | Subnet | Focus |
 | :--- | :--- | :--- | :--- |
 | **Level 1** | Subnet Scanning & Host Discovery | `10.10.1.0/24` | Ping sweeps (`nmap -sn`), ICMP reachability (`ping`), and TCP port audits across subnet targets. |
-| **Level 2** | Perimeter Discovery & Service Exposure | `10.10.1.0/24` | Service banner grabbing (`curl -i`), unauthenticated route enumeration (`/info`), and proof flag extraction (`/flag`). |
+| **Level 2** | Perimeter Discovery & Service Exposure | `10.10.1.0/24` | Service banner grabbing (`curl -i`), unauthenticated route enumeration (`/info`), and proof flag extraction |
 | **Level 3+** | Internal Pivoting & Privilege Escalation | `10.10.2.0/24` | *Coming Soon* — SSH key recovery, internal network pivoting, and local SUID binary auditing. |
 
 ---
@@ -79,13 +79,13 @@ pnpm build
 
 ## Tech Stack
 
-- **Frontend**: VueJS
-- **WASM VM Engine**: `v86` (WebAssembly x86 emulator)
-- **Terminal Emulator**: `@xterm/xterm` & `@xterm/addon-fit`
-- **Persistence**: IndexedDB via `idb`
-- **Build Tool**: Rsbuild
+- **Frontend**: [VueJS](https://vuejs.org/)
+- **WASM VM Engine**: [WASM](https://webassembly.org/) and [v86](https://github.com/copy/v86) (WebAssembly x86 emulator)
+- **Terminal Emulator**: [xterm](https://github.com/xtermjs/xterm.js/) (`@xterm/xterm` & `@xterm/addon-fit`)
+- **Persistence**: IndexedDB via [idb](https://github.com/jakearchibald/idb)
+- **Build Tool**: [Rsbuild](https://rsbuild.rs/)
 - **Styling**: Tailwind CSS with theming
-- **Icons**: Lucide
+- **Icons**: [Lucide](https://lucide.dev/)
 
 ---
 

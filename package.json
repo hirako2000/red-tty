@@ -1,8 +1,41 @@
 {
   "name": "red-tty",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.1",
+  "description": "In-browser offensive security playground running x86 WebAssembly Linux instances, virtual L2/L3 routing, and xterm.js PTY terminals.",
+  "license": "AGPL-3.0-only",
+  "private": false,
   "type": "module",
+  "homepage": "https://red-tty.bounded.cc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hirako2000/red-tty.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hirako2000/red-tty/issues"
+  },
+  "author": {
+    "name": "hirako2000",
+    "url": "https://github.com/hirako2000"
+  },
+  "contributors": [
+    {
+      "name": "hirako2000",
+      "url": "https://github.com/hirako2000"
+    }
+  ],
+  "keywords": [
+    "security",
+    "offensive-security",
+    "webassembly",
+    "wasm",
+    "v86",
+    "vue",
+    "tailwindcss",
+    "xterm"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "rsbuild dev --open",
     "build": "rsbuild build && node ./scripts/generate-routes.js",
