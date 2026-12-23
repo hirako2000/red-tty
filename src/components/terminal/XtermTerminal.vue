@@ -16,6 +16,7 @@ let term = null;
 let fitAddon = null;
 
 let inputBuffer = '';
+let cursorIndex = 0;
 let tabCount = 0;
 
 // Command History State
@@ -51,13 +52,25 @@ const handleWheel = (e) => {
 
 const replaceInputBufferOnScreen = (newText) => {
   if (!term) return;
-  term.write('\b \b'.repeat(inputBuffer.length));
+  if (cursorIndex > 0) {
+    term.write(`\x1b[${cursorIndex}D`);
+  }
+  term.write('\x1b[K');
   term.write(newText);
   inputBuffer = newText;
+  cursorIndex = newText.length;
 };
 
-const initTerminal = () => {
+const initTerminal = async () => {
   if (!terminalContainer.value) return;
+
+  if (document.fonts && document.fonts.ready) {
+    try {
+      await document.fonts.ready;
+    } catch (e) {
+      // continue if font ready promise is deferred
+    }
+  }
 
   term = new Terminal({
     cursorBlink: true,
@@ -65,15 +78,16 @@ const initTerminal = () => {
     fontWeight: 'normal',
     fontSize: uiStore.terminal.fontSize || 13,
     letterSpacing: 0,
-    lineHeight: 1.1,
+    lineHeight: 1.0,
     scrollback: 5000,
     scrollOnUserInput: true,
     rightClickSelectsWord: true,
+    allowProposedApi: true,
     theme: {
       background: '#04110c',
       foreground: '#00ff9d',
       cursor: '#00ff9d',
-      selectionBackground: 'rgba(0, 255, 157, 0.3)',
+      selectionBackground: 'rgba(0, 255, 157, 0.35)',
       black: '#020806',
       red: '#ff4d5a',
       green: '#00ff9d',
@@ -90,16 +104,16 @@ const initTerminal = () => {
   term.loadAddon(fitAddon);
   term.open(terminalContainer.value);
 
-  // Ensure font loading does not cause shifted selection offsets
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      if (fitAddon) fitAddon.fit();
-    });
-  }
-
   setTimeout(() => {
-    if (fitAddon) fitAddon.fit();
-  }, 100);
+    if (fitAddon && term) {
+      try {
+        fitAddon.fit();
+        term.refresh(0, term.rows - 1);
+      } catch (e) {
+        // ignore fit timing errors
+      }
+    }
+  }, 150);
 
   // Register solver write callback
   solverEngine.setTerminalWriteCallback((data) => {
@@ -113,11 +127,16 @@ const initTerminal = () => {
   term.onData(async (data) => {
     const isArrowUp = data === '\x1b[A' || data === '\x1bOA' || data === '\u001b[A';
     const isArrowDown = data === '\x1b[B' || data === '\x1bOB' || data === '\u001b[B';
+    const isArrowLeft = data === '\x1b[D' || data === '\x1bOD' || data === '\u001b[D';
+    const isArrowRight = data === '\x1b[C' || data === '\x1bOC' || data === '\u001b[C';
+    const isHome = data === '\x1b[H' || data === '\x1b[1~';
+    const isEnd = data === '\x1b[F' || data === '\x1b[4~';
 
     if (data === '\r') {
       term.write('\r\n');
       const cmd = inputBuffer.trim();
       inputBuffer = '';
+      cursorIndex = 0;
       tabCount = 0;
 
       if (cmd) {
@@ -134,6 +153,30 @@ const initTerminal = () => {
         term.scrollToBottom();
       } catch (err) {
         term.write(`\r\n\x1b[31mError executing command: ${err.message}\x1b[0m\r\n${getPrompt()}`);
+      }
+    } else if (isArrowLeft) {
+      // Move cursor left 1 character
+      if (cursorIndex > 0) {
+        cursorIndex--;
+        term.write('\x1b[D');
+      }
+    } else if (isArrowRight) {
+      // Move cursor right 1 character
+      if (cursorIndex < inputBuffer.length) {
+        cursorIndex++;
+        term.write('\x1b[C');
+      }
+    } else if (isHome) {
+      // Jump cursor to start of line
+      if (cursorIndex > 0) {
+        term.write(`\x1b[${cursorIndex}D`);
+        cursorIndex = 0;
+      }
+    } else if (isEnd) {
+      // Jump cursor to end of line
+      if (cursorIndex < inputBuffer.length) {
+        term.write(`\x1b[${inputBuffer.length - cursorIndex}C`);
+        cursorIndex = inputBuffer.length;
       }
     } else if (isArrowUp) {
       // Arrow Up Key (History Back)
@@ -174,26 +217,55 @@ const initTerminal = () => {
           tabCount = 0;
         } else if (res.matches && res.matches.length > 1 && tabCount >= 2) {
           term.write(`\r\n${res.matches.join('  ')}\r\n${getPrompt()}${inputBuffer}`);
+          if (cursorIndex < inputBuffer.length) {
+            term.write(`\x1b[${inputBuffer.length - cursorIndex}D`);
+          }
           tabCount = 0;
         }
       }
     } else if (data === '\u007F') {
-      // Backspace
+      // Backspace at current cursor position
       tabCount = 0;
-      if (inputBuffer.length > 0) {
-        inputBuffer = inputBuffer.slice(0, -1);
-        term.write('\b \b');
+      if (cursorIndex > 0) {
+        if (cursorIndex === inputBuffer.length) {
+          inputBuffer = inputBuffer.slice(0, -1);
+          cursorIndex--;
+          term.write('\b \b');
+        } else {
+          const left = inputBuffer.slice(0, cursorIndex - 1);
+          const right = inputBuffer.slice(cursorIndex);
+          inputBuffer = left + right;
+          cursorIndex--;
+          term.write('\b\x1b[K');
+          term.write(right);
+          if (right.length > 0) {
+            term.write(`\x1b[${right.length}D`);
+          }
+        }
       }
     } else if (data === '\u0003') {
       // Ctrl+C
       tabCount = 0;
       inputBuffer = '';
+      cursorIndex = 0;
       historyIndex = -1;
       term.write(`^C\r\n${getPrompt()}`);
     } else if (data >= ' ' && !data.startsWith('\x1b')) {
       tabCount = 0;
-      inputBuffer += data;
-      term.write(data);
+      if (cursorIndex === inputBuffer.length) {
+        inputBuffer += data;
+        cursorIndex++;
+        term.write(data);
+      } else {
+        const left = inputBuffer.slice(0, cursorIndex);
+        const right = inputBuffer.slice(cursorIndex);
+        inputBuffer = left + data + right;
+        cursorIndex++;
+        term.write(data + right);
+        if (right.length > 0) {
+          term.write(`\x1b[${right.length}D`);
+        }
+      }
     }
   });
 
@@ -203,9 +275,10 @@ const initTerminal = () => {
 };
 
 const handleResize = () => {
-  if (fitAddon) {
+  if (fitAddon && term) {
     try {
       fitAddon.fit();
+      term.refresh(0, term.rows - 1);
     } catch (e) {
       // ignore fit errors during resize transitions
     }
@@ -232,19 +305,20 @@ const writeCommand = (cmdText, executeImmediately = true) => {
   if (executeImmediately) {
     term.write(`${cleanCmd}\r\n`);
     inputBuffer = '';
+    cursorIndex = 0;
     vmManager.executeAttackerCommand(cleanCmd).then((res) => {
       term.write(res);
       term.scrollToBottom();
     });
   } else {
-    inputBuffer = cleanCmd;
-    term.write(cleanCmd);
+    replaceInputBufferOnScreen(cleanCmd);
   }
 };
 
 const clearTerminal = () => {
   if (!term) return;
   inputBuffer = '';
+  cursorIndex = 0;
   historyIndex = -1;
   tabCount = 0;
   term.write('\x1b[2J\x1b[H');
@@ -265,11 +339,12 @@ const adjustFontSize = (delta) => {
   if (term) {
     term.options.fontSize = newSize;
     fitAddon.fit();
+    term.refresh(0, term.rows - 1);
   }
 };
 
-onMounted(() => {
-  initTerminal();
+onMounted(async () => {
+  await initTerminal();
 });
 
 onBeforeUnmount(() => {
@@ -354,9 +429,27 @@ defineExpose({
       </div>
     </div>
 
-    <!-- Terminal Canvas Wrapper -->
-    <div class="p-3 bg-[var(--color-bg-panel)] min-h-[340px] max-h-[460px] flex-1 overflow-hidden relative w-full">
+    <!-- Terminal Canvas Wrapper with CSS Reset for xterm text layer -->
+    <div class="p-3 bg-[var(--color-bg-panel)] min-h-[340px] max-h-[460px] flex-1 overflow-hidden relative w-full xterm-isolation-wrapper">
       <div ref="terminalContainer" class="w-full h-full min-h-[320px]"></div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.xterm-isolation-wrapper :deep(.xterm),
+.xterm-isolation-wrapper :deep(.xterm-rows),
+.xterm-isolation-wrapper :deep(.xterm-screen),
+.xterm-isolation-wrapper :deep(.xterm-text-layer),
+.xterm-isolation-wrapper :deep(.xterm-char-measure-element) {
+  font-family: "JetBrains Mono", monospace !important;
+  letter-spacing: 0px !important;
+  word-spacing: 0px !important;
+  font-feature-settings: normal !important;
+  font-variation-settings: normal !important;
+  text-transform: none !important;
+  line-height: 1.0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+</style>
