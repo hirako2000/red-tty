@@ -1,8 +1,11 @@
-# Red TTY — Offensive Security Playground in the Browser
+# Red TTY: Offensive Security Playground in the Browser
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-red--tty.bounded.cc-00ff9d?style=for-the-badge&logo=rocket)](https://red-tty.bounded.cc)
-[![GitHub Repository](https://img.shields.io/badge/GitHub-hirako2000%2Fred--tty-00c8ff?style=for-the-badge&logo=github)](https://github.com/hirako2000/red-tty)
-[![License: MIT](https://img.shields.io/badge/License-MIT-ffb700.svg?style=for-the-badge)](LICENSE)
+[![WebAssembly](https://img.shields.io/badge/WebAssembly-654FF0?style=for-the-badge&logo=webassembly&logoColor=white)](https://webassembly.org/)
+[![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Air-Gapped](https://img.shields.io/badge/Execution-Air--Gapped_Static-111827?style=for-the-badge&logo=shield&logoColor=00ff9d)](#)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-ffb700.svg?style=for-the-badge)](LICENSE)
 
 > An in-browser offensive security playground executing real x86 WebAssembly Linux instances, virtual L2/L3 Ethernet packet routing, interactive xterm.js PTY terminals, and real-time guided solvers. Zero Docker setup or VM installation required.
 
@@ -88,4 +91,4 @@ pnpm build
 
 ## License
 
-Distributed under the [MIT License](LICENSE). Source code available on [GitHub](https://github.com/hirako2000/red-tty).
+Distributed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`).
