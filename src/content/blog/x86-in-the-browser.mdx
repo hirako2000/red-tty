@@ -1,0 +1,39 @@
+---
+slug: x86-in-the-browser
+title: x86 in the browser
+subtitle: Why we chose 32-bit x86 and v86 for running Linux security labs inside a browser tab.
+author: Hirako San
+authorSlug: hirakosan
+date: 2026-12-23
+readingTime: 3 min read
+category: ENGINEERING & ARCHITECTURE
+tags:
+  - WASM
+  - v86
+  - Security
+summary: Running Linux security labs in WebAssembly meant trading 64-bit parity for a small memory footprint, fast boot times, and quick resets.
+---
+
+Running a Linux environment inside a browser tab forces a choice about the CPU architecture. We used v86 and 32-bit x86 so the lab stays light, fast to start, and easy to reset without leaving client memory.
+
+## 64-bit vs 32-bit
+
+Most security labs default to 64-bit x86_64. That fits a server or a desktop with a hardware hypervisor. Inside a browser tab, we wanted to avoid the extra weight. A 64-bit guest needs heavier emulation, larger memory images, and a longer wait before the prompt is ready.
+
+## Memory and boot time
+
+A 32-bit Linux kernel and userland stay small. That let us boot multiple nodes inside one browser tab without pushing memory too high. With less code to translate to WebAssembly, each machine starts in seconds. Smaller RAM and disk images also keep state saves and resets fast.
+
+## Tooling
+
+For our scenarios, standard networking tools like `ping`, `curl`, `nc`, and `nmap` behave the same on 32-bit Linux as on 64-bit Linux. The nodes still exchange L2 frames, ARP requests, ICMP, and TCP sockets over a virtual Ethernet switch inside the tab.
+
+## Limits we accepted
+
+32-bit x86 comes with clear constraints. There is no 64-bit long mode, no multicore execution, and floating-point math runs in software. Some low-level CPU debugging features are missing or incomplete.
+
+We did not build this for 64-bit kernel exploits, password cracking, or multi-core workloads. We accepted those limits so the entire lab could run in client memory with no setup and low lag.
+
+## Speed over size
+
+Every extra megabyte in a guest image adds download and boot time. We picked 32-bit x86 because a small, fast machine fit what we were building better than a heavier 64-bit one. It keeps the whole environment inside the browser, off external servers, and quick to reset.

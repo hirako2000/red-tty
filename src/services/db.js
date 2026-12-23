@@ -75,12 +75,18 @@ export async function getLevelProgress(levelId) {
  */
 export async function getFirstIncompleteLevelId() {
   const level1Progress = await getLevelProgress('level-01');
-  if (!level1Progress.status || !level1Progress.status.includes('solved')) {
+  const isLevel1Solved = (level1Progress.status && level1Progress.status.includes('solved')) ||
+                         (level1Progress.completedSteps && level1Progress.completedSteps.length >= 3);
+
+  if (!isLevel1Solved) {
     return 'level-01';
   }
 
   const level2Progress = await getLevelProgress('level-02');
-  if (!level2Progress.status || !level2Progress.status.includes('solved')) {
+  const isLevel2Solved = (level2Progress.status && level2Progress.status.includes('solved')) ||
+                         (level2Progress.completedSteps && level2Progress.completedSteps.length >= 4);
+
+  if (!isLevel2Solved) {
     return 'level-02';
   }
 
@@ -90,6 +96,7 @@ export async function getFirstIncompleteLevelId() {
 /**
  * Saves level progress for a specific level ID.
  * Sanitizes input objects to plain POJOs to prevent DataCloneError from Vue Reactive Proxies.
+ * Prevents race condition downgrades if a level is already marked solved.
  * @param {string} levelId
  * @param {Object} data
  */
@@ -101,9 +108,16 @@ export async function saveLevelProgress(levelId, data) {
     const plainData = JSON.parse(JSON.stringify(data || {}));
     const plainCurrent = JSON.parse(JSON.stringify(current || {}));
 
+    // Prevent downgrading status if level is already solved!
+    let finalStatus = plainData.status || plainCurrent.status || 'not_started';
+    if (plainCurrent.status && plainCurrent.status.includes('solved') && !plainData.status?.includes('solved')) {
+      finalStatus = plainCurrent.status;
+    }
+
     const updated = {
       ...plainCurrent,
       ...plainData,
+      status: finalStatus,
       levelId,
       updatedAt: Date.now(),
     };

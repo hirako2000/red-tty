@@ -3,6 +3,10 @@ import HomeView from '@/views/HomeView.vue';
 import AboutView from '@/views/pages/AboutView.vue';
 import PlaygroundView from '@/views/pages/PlaygroundView.vue';
 import MissionsView from '@/views/pages/MissionsView.vue';
+import BlogView from '@/views/pages/BlogView.vue';
+import BlogPostView from '@/views/pages/BlogPostView.vue';
+import ProfilesView from '@/views/pages/ProfilesView.vue';
+import ProfileDetailView from '@/views/pages/ProfileDetailView.vue';
 import { getFirstIncompleteLevelId } from '@/services/db.js';
 
 const router = createRouter({
@@ -22,6 +26,30 @@ const router = createRouter({
       path: '/missions',
       name: 'missions',
       component: MissionsView,
+    },
+    {
+      path: '/blog',
+      name: 'blog',
+      component: BlogView,
+    },
+    {
+      path: '/blog/:slug',
+      name: 'blog-post',
+      component: BlogPostView,
+    },
+    {
+      path: '/profiles',
+      name: 'profiles',
+      component: ProfilesView,
+    },
+    {
+      path: '/profiles/:slug',
+      name: 'profile-detail',
+      component: ProfileDetailView,
+    },
+    {
+      path: '/profile/hirakosan',
+      redirect: '/profiles/hirakosan',
     },
     {
       path: '/playground',

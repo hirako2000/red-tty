@@ -2,7 +2,21 @@ import { defineConfig } from '@rsbuild/core';
 import { pluginVue } from '@rsbuild/plugin-vue';
 
 export default defineConfig({
-  plugins: [pluginVue()],
+  plugins: [
+    pluginVue(),
+  ],
+  tools: {
+    rspack: {
+      module: {
+        rules: [
+          {
+            test: /\.mdx$/,
+            type: 'asset/source',
+          },
+        ],
+      },
+    },
+  },
   source: {
     entry: {
       index: './src/main.js',

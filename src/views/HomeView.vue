@@ -17,17 +17,19 @@ import {
 
 const currentIncompleteLevelId = ref('level-01');
 
-onMounted(async () => {
+const refreshLevelState = async () => {
   currentIncompleteLevelId.value = await getFirstIncompleteLevelId();
+};
+
+onMounted(async () => {
+  await refreshLevelState();
 });
 
 const nextLevelNum = computed(() => {
   return currentIncompleteLevelId.value === 'level-02' ? 2 : 1;
 });
 
-const nextLevelUrl = computed(() => {
-  return currentIncompleteLevelId.value === 'level-02' ? '/playground/level-2' : '/playground/level-1';
-});
+const nextLevelUrl = computed(() => '/playground');
 
 const gameFeatures = [
   {

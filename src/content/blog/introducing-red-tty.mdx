@@ -1,0 +1,54 @@
+---
+slug: introducing-red-tty
+title: Introducing Red TTY
+subtitle: A WebAssembly Linux playground for network security testing directly in the browser.
+author: Hirako San
+authorSlug: hirakosan
+date: 2026-12-20
+readingTime: 4 min read
+category: ENGINEERING & ARCHITECTURE
+tags:
+  - WASM
+  - Security
+  - v86
+  - Vue3
+summary: Red TTY brings x86 Linux kernel environments directly into the browser via WebAssembly (v86), providing zero-setup network security labs without Docker or VM overhead.
+---
+
+Hands-on cybersecurity education often comes with environment setup friction. Learners are usually forced to configure local virtual machine hypervisors, deploy multi-container Docker setups, or manage remote cloud lab VPNs.
+
+## Objectives
+
+Addressing frictions by executing real x86 Linux kernel instances directly inside the web browser using WebAssembly (v86). Every node on the virtual subnet runs a Linux system process stack and virtual filesystem in client browser memory.
+
+## WebAssembly Kernel and Network Switch
+
+Attacker workstations and target host nodes communicate over a virtual Ethernet switch inside the browser tab. The switch handles L2 Ethernet frames, ARP requests, ICMP echo pings, and TCP socket streams without external server gateways.
+
+## PTY Command Solvers
+
+To support learners, Red TTY features real-time Guided and Auto-Play solvers. The solver engine injects real CLI security commands into the attacker workstation PTY serial line in real time, verifies stdout response patterns, and records execution logs in IndexedDB.
+
+## Accomplished So Far
+
+The core platform is complete and playable directly in the web browser:
+
+• In-browser 32-bit x86 Linux kernel execution powered by WebAssembly (v86).
+• In-browser virtual Ethernet switch routing L2 frames, ARP requests, ICMP, and TCP sockets.
+• Interactive xterm.js PTY console with Tab autocompletion, Arrow key cursor navigation, and command history.
+• Real-time Guided and Auto-Play PTY solver engine with IndexedDB history persistence.
+• Level 1 Playable Lab: Subnet Scanning and Host Discovery (10.10.1.0/24).
+• Level 2 Playable Lab: Perimeter Discovery and Service Exploitation (Port 8080).
+• Contextual Info drawer system with concise explanations and direct Wikipedia reference links.
+
+## Upcoming Level Roadmap
+
+Actively evolving. Upcoming milestones and planned exercise modules include:
+
+- [x] x86 in the browser
+- [x] Cyberpunk UI
+- [x] Auto solver execution
+- [x] Level 1 & 2
+- [x] Blog system and contributor dossiers
+- [] More Levels: Internal Network Pivoting and SSH Key Discovery 
+- [] Community Contributions: Open contribution framework for developers to contribute custom exercise levels via GitHub.

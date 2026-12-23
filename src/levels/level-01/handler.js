@@ -160,10 +160,12 @@ export class Level01Handler extends BaseLevelHandler {
 
       if (t1Audited && t2Audited && t3Audited) {
         levelStore.completeStep(2);
-        if (levelStore.completedSteps.includes(0) && levelStore.completedSteps.includes(1)) {
-          await levelStore.submitFlag('FLAG{n3tw0rk_r3c0n_d1scov3ry_9a2f}', true);
-        }
       }
+    }
+
+    // Mark Level 1 SOLVED as soon as all 3 steps [0, 1, 2] are completed
+    if (levelStore.completedSteps.includes(0) && levelStore.completedSteps.includes(1) && levelStore.completedSteps.includes(2)) {
+      await levelStore.submitFlag('FLAG{n3tw0rk_r3c0n_d1scov3ry_9a2f}', true);
     }
   }
 
