@@ -1,0 +1,40 @@
+---
+slug: level-1-subnet-reconnaissance
+title: Level 1: Subnet Reconnaissance
+subtitle: An introduction to ICMP liveness sweeps, target host discovery, and TCP port auditing.
+author: Hirako San
+authorSlug: hirakosan
+date: 2026-12-23
+readingTime: 3 min read
+category: TUTORIAL & LAB GUIDE
+levelUrl: /playground/level-1
+levelNum: 1
+tags:
+  - Recon
+  - Nmap
+  - Ping
+  - Subnet
+summary: Introduces black-box network reconnaissance, ICMP liveness sweeps, and TCP port auditing on an air-gapped virtual subnet.
+---
+
+Level 1 introduces black-box network reconnaissance. You are positioned on an internal virtual subnet and need to discover target machines.
+
+## Scenario & Black-Box Goal
+
+You begin with access to a machine having access to the isolated subnet. Network topology shows an undiscovered target host cluster. Your objective is to map active target host IPs and audit open listening TCP services without prior knowledge of those targets.
+
+## Step 1: Subnet Liveness Sweep
+
+Network mapping starts by identifying active IP addresses on the local subnet. Rather than probing hosts individually, a ping sweep can scan the CIDR range to detect live nodes.
+
+## Step 2: Host Reachability
+
+Once active IP addresses are identified, you verify specific host reachability using ICMP echo requests. Checking round-trip latency confirms destination node responsiveness.
+
+## Step 3: TCP Port & Service Audit
+
+After verifying host liveness, you audit open listening TCP ports across the discovered target listening sockets. Port scanning reveals listening services without executing exploits.
+
+## Curated Tool Dock
+
+The command palette provides curated syntax templates for standard tools like `ping`, `nmap`, `nc`, and `curl`. Syntax templates require filling in discovered parameters, ensuring you practice typing commands in the interactive terminal.

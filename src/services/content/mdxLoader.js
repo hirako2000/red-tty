@@ -1,9 +1,13 @@
-import rawIntroBlog from '@/content/blog/introducing-red-tty.mdx';
+import rawLevel1Blog from '@/content/blog/level-1-subnet-reconnaissance.mdx';
+import rawLevel2Blog from '@/content/blog/level-2-service-exploitation.mdx';
 import rawX86InTheBrowser from '@/content/blog/x86-in-the-browser.mdx';
+import rawIntroBlog from '@/content/blog/introducing-red-tty.mdx';
 import rawHirakoProfile from '@/content/profiles/hirakosan.mdx';
 import { logger } from '@/services/logger.js';
 
 const blogMdxFiles = {
+  '/src/content/blog/level-2-service-exploitation.mdx': rawLevel2Blog,
+  '/src/content/blog/level-1-subnet-reconnaissance.mdx': rawLevel1Blog,
   '/src/content/blog/x86-in-the-browser.mdx': rawX86InTheBrowser,
   '/src/content/blog/introducing-red-tty.mdx': rawIntroBlog,
 };
@@ -79,12 +83,37 @@ function parseMdxRaw(rawContent) {
     }
   }
 
-  const body = bodyLines.join('\n');
   const blocks = [];
+  let inFencedCode = false;
+  let codeBuffer = [];
   let currentComment = '';
 
   for (let i = 0; i < bodyLines.length; i++) {
-    const line = bodyLines[i].trim();
+    const rawLine = bodyLines[i];
+    const line = rawLine.trim();
+
+    if (line.startsWith('```')) {
+      if (!inFencedCode) {
+        inFencedCode = true;
+        codeBuffer = [];
+      } else {
+        inFencedCode = false;
+        blocks.push({
+          type: 'code',
+          comment: currentComment || '',
+          code: codeBuffer.join('\n'),
+        });
+        codeBuffer = [];
+        currentComment = '';
+      }
+      continue;
+    }
+
+    if (inFencedCode) {
+      codeBuffer.push(rawLine);
+      continue;
+    }
+
     if (!line) continue;
 
     if (line.startsWith('## ')) {
@@ -94,11 +123,11 @@ function parseMdxRaw(rawContent) {
       });
     } else if (line.startsWith('# ')) {
       currentComment = line.replace(/^#\s*/, '');
-    } else if (line.startsWith('`') && line.endsWith('`')) {
+    } else if (line.startsWith('`') && line.endsWith('`') && line.length > 2) {
       const code = line.slice(1, -1);
       blocks.push({
         type: 'code',
-        comment: currentComment,
+        comment: currentComment || '',
         code,
       });
       currentComment = '';
@@ -112,7 +141,7 @@ function parseMdxRaw(rawContent) {
 
   return {
     ...data,
-    body,
+    body: bodyLines.join('\n'),
     content: blocks,
   };
 }

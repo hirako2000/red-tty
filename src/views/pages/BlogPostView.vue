@@ -9,6 +9,7 @@ import {
   Clock,
   User,
   ArrowLeft,
+  ArrowRight,
   Terminal
 } from '@lucide/vue';
 
@@ -23,6 +24,24 @@ const breadcrumbItems = computed(() => [
   { label: 'Blog', to: '/blog' },
   { label: article.value?.title || 'Article' },
 ]);
+
+const escapeHtml = (unsafe) => {
+  return (unsafe || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
+const renderInlineFormattedText = (text) => {
+  if (!text) return '';
+  const escaped = escapeHtml(text);
+  return escaped.replace(
+    /`([^`]+)`/g,
+    '<code class="px-1.5 py-0.5 bg-[var(--color-bg-void)] border border-[var(--color-primary)]/70 text-[var(--color-primary)] font-mono text-xs chamfer-sm">$1</code>'
+  );
+};
 </script>
 
 <template>
@@ -61,22 +80,30 @@ const breadcrumbItems = computed(() => [
           {{ block.text }}
         </h2>
 
-        <!-- Short Paragraph -->
-        <p v-else-if="block.type === 'paragraph'" class="text-[var(--color-body)] text-xs sm:text-sm leading-relaxed">
-          {{ block.text }}
-        </p>
+        <!-- Short Paragraph with Inline Backtick Code Support -->
+        <p v-else-if="block.type === 'paragraph'" class="text-[var(--color-body)] text-xs sm:text-sm leading-relaxed" v-html="renderInlineFormattedText(block.text)"></p>
 
-        <!-- Code Block with Comment Header -->
+        <!-- Dedicated Code Block with Comment Header -->
         <div v-else-if="block.type === 'code'" class="my-4 border border-[var(--color-primary)]/70 bg-[var(--color-bg-panel)] chamfer-sm font-mono text-xs overflow-hidden">
           <div v-if="block.comment" class="px-3.5 py-1.5 bg-[var(--color-bg-void)] border-b border-[var(--color-muted)] text-[var(--color-subtle)] text-xs flex items-center gap-2">
             <Terminal class="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
             <span># {{ block.comment }}</span>
           </div>
-          <div class="p-3 text-[var(--color-primary)] text-glow font-bold overflow-x-auto">
+          <div class="p-3.5 text-[var(--color-primary)] text-glow font-bold overflow-x-auto whitespace-pre font-mono">
             $ {{ block.code }}
           </div>
         </div>
       </template>
+
+      <!-- Launch Level CTA Button (Rendered at the end of Level Articles) -->
+      <div v-if="article.levelUrl" class="pt-6 border-t border-[var(--color-primary)] flex justify-end">
+        <router-link :to="article.levelUrl">
+          <Button variant="primary" size="lg">
+            LAUNCH LEVEL {{ article.levelNum || 1 }} PLAYGROUND
+            <template #icon-right><ArrowRight class="w-4 h-4" /></template>
+          </Button>
+        </router-link>
+      </div>
 
       <!-- Discreet Tags Footer & Navigation -->
       <div class="pt-6 border-t border-[var(--color-muted)] flex flex-wrap items-center justify-between gap-4">
