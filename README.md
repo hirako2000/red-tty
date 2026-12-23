@@ -23,12 +23,12 @@ Access the live playground instantly in your browser:
 
 ## Highlights
 
-- **Real WASM Linux Kernel Runtime (`v86`)**: Boots real x86 Linux instances in WebAssembly. Every command executes against real system processes and network stack drivers.
-- **In-Browser Virtual Ethernet Switch**: Virtual L2 switch and L3 packet router (`10.10.1.0/24`) handling raw Ethernet frames, ARP requests, ICMP echo pings, and TCP sockets between sandbox VM nodes.
-- **Interactive PTY Terminal**: Full-featured xterm.js terminal with Tab autocompletion, Arrow Left/Right cursor movement, command history navigation, and 5,000-line scrollback.
-- **Guided & Auto-Play Solver**: Real-time solver engine that executes actual CLI security sequences in the attacker PTY, verifies stdout responses, and records execution history.
-- **Non-Spoilery UI & Progression**: Command palettes use template placeholders (`<target-ip>`, `<subnet-range>`). Target nodes and open ports unveil dynamically on the topology canvas upon discovery.
-- **Contextual Info System & Wikipedia Links**: Interactive info triggers explaining tools, ports, subnets, and concepts with direct Wikipedia reference links.
+- **WASM Linux (`v86`)**: Boots x86 Linux instances in WebAssembly.
+- **Virtual Switch**: Virtual L2 switch and L3 packet router handling raw Ethernet frames, ARP requests, ICMP echo pings, and TCP sockets between sandbox VM nodes.
+- **Terminal**: xterm.js terminal with Tab autocompletion
+- **Hints & Auto-Play Solver**: Solver engine that executes exploit sequences in the attacker PTY
+- **Non-Spoilery UI & Progression**: Command palettes to guide without spoilers.
+- **Contextual Info System**: Info panels explaining tools and concepts
 - **Air-Gapped Client Privacy**: 100% client-side browser execution with zero external compute server dependencies or data tracking.
 
 ---
