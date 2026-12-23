@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "rsbuild dev --open",
-    "build": "rsbuild build",
+    "build": "rsbuild build && node ./scripts/generate-routes.js",
     "preview": "rsbuild preview"
   },
   "dependencies": {
