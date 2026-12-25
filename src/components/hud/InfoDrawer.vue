@@ -3,10 +3,13 @@ import { ref, computed } from 'vue';
 import { uiStore } from '@/stores/uiStore.js';
 import { levelStore } from '@/stores/levelStore.js';
 import { getInfoEntry } from '@/services/info/infoRegistry.js';
+import { useScrollLock } from '@/composables/useScrollLock.js';
 import { X, Info as InfoIcon, ChevronDown, ChevronRight, ExternalLink, Terminal } from '@lucide/vue';
 import Button from '@/components/Button.vue';
 
 const expandedItems = ref(new Set());
+const isOpen = computed(() => uiStore.infoDrawer.isOpen);
+useScrollLock(isOpen);
 
 const entry = computed(() => {
   const drawer = uiStore.infoDrawer;
@@ -133,8 +136,10 @@ const parseExplanationContent = (explanationText) => {
         v-if="uiStore.infoDrawer.isOpen"
         class="fixed inset-0 z-[1100] flex justify-end bg-black/60 backdrop-blur-xs font-code text-xs"
         @click.self="close"
+        @wheel.self.prevent
+        @touchmove.self.prevent
       >
-        <div class="hud-panel-bright w-full max-w-md h-full bg-[var(--color-bg-panel)] border-l border-[var(--color-primary)] p-6 flex flex-col justify-between shadow-2xl corner-ticks overflow-y-auto space-y-6">
+        <div class="hud-panel-bright w-full max-w-md h-full bg-[var(--color-bg-panel)] border-l border-[var(--color-primary)] p-6 flex flex-col justify-between shadow-2xl corner-ticks overflow-y-auto overscroll-contain space-y-6">
           <!-- Drawer Header -->
           <div class="space-y-4 border-b border-[var(--color-muted)] pb-4">
             <div class="flex items-center justify-between">

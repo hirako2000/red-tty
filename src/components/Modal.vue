@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, onUnmounted, watch } from 'vue';
+import { computed, onMounted, onUnmounted } from 'vue';
+import { useScrollLock } from '@/composables/useScrollLock.js';
 import Button from './Button.vue';
 
 const props = defineProps({
@@ -47,6 +48,9 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'confirm', 'cancel', 'close']);
 
+const isOpen = computed(() => props.modelValue);
+useScrollLock(isOpen);
+
 const close = () => {
   emit('update:modelValue', false);
   emit('close');
@@ -74,21 +78,12 @@ const handleKeyDown = (e) => {
   }
 };
 
-watch(() => props.modelValue, (val) => {
-  if (val) {
-    document.body.style.overflow = 'hidden';
-  } else {
-    document.body.style.overflow = '';
-  }
-});
-
 onMounted(() => {
   window.addEventListener('keydown', handleKeyDown);
 });
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeyDown);
-  document.body.style.overflow = '';
 });
 </script>
 
@@ -99,10 +94,12 @@ onUnmounted(() => {
         v-if="modelValue"
         class="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-[var(--color-bg-void)]/85 backdrop-blur-sm"
         @click.self="handleBackdropClick"
+        @wheel.self.prevent
+        @touchmove.self.prevent
       >
         <div
           :class="[
-            'w-full max-w-lg p-6 space-y-5 chamfer-lg relative',
+            'w-full max-w-lg p-6 space-y-5 chamfer-lg relative max-h-[90vh] overflow-y-auto overscroll-contain',
             bright ? 'hud-panel-bright corner-ticks' : 'hud-panel',
           ]"
         >

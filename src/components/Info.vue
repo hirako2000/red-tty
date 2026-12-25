@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
+import { useScrollLock } from '@/composables/useScrollLock.js';
 import { Info as InfoIcon } from '@lucide/vue';
 import Button from './Button.vue';
 
@@ -19,6 +20,7 @@ const props = defineProps({
 });
 
 const isOpen = ref(false);
+useScrollLock(isOpen);
 
 const openInfo = (e) => {
   e?.stopPropagation();
@@ -35,21 +37,12 @@ const handleKeyDown = (e) => {
   }
 };
 
-watch(isOpen, (val) => {
-  if (val) {
-    document.body.style.overflow = 'hidden';
-  } else {
-    document.body.style.overflow = '';
-  }
-});
-
 onMounted(() => {
   window.addEventListener('keydown', handleKeyDown);
 });
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeyDown);
-  document.body.style.overflow = '';
 });
 </script>
 
@@ -75,9 +68,11 @@ onUnmounted(() => {
           v-if="isOpen"
           class="fixed inset-0 z-[1050] flex items-center justify-center p-4 bg-[var(--color-bg-void)]/80 backdrop-blur-sm"
           @click.self="closeInfo"
+          @wheel.self.prevent
+          @touchmove.self.prevent
         >
           <div
-            class="w-full max-w-md p-5 hud-panel-bright chamfer-md space-y-4 corner-ticks relative shadow-[0_0_24px_var(--color-primary-glow)] font-code text-xs"
+            class="w-full max-w-md p-5 hud-panel-bright chamfer-md space-y-4 corner-ticks relative shadow-[0_0_24px_var(--color-primary-glow)] font-code text-xs max-h-[90vh] overflow-y-auto overscroll-contain"
           >
             <!-- Header -->
             <div class="flex items-center justify-between border-b border-[var(--color-muted)] pb-2.5">

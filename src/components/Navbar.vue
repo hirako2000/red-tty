@@ -3,11 +3,13 @@ import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { Menu, X } from '@lucide/vue';
 import { useTheme } from '@/composables/useTheme';
+import { useScrollLock } from '@/composables/useScrollLock';
 
 const route = useRoute();
 const { colorTheme, COLOR_THEMES, setColorTheme, typoTheme, TYPO_THEMES, setTypoTheme } = useTheme();
 
 const isMobileMenuOpen = ref(false);
+useScrollLock(isMobileMenuOpen);
 
 const closeMobileMenu = () => {
   isMobileMenuOpen.value = false;
@@ -127,7 +129,9 @@ const closeMobileMenu = () => {
     <Transition name="fade-slide">
       <div
         v-if="isMobileMenuOpen"
-        class="fixed inset-0 z-[999] bg-[var(--color-bg-void)]/98 backdrop-blur-lg p-6 flex flex-col justify-between overflow-y-auto font-code text-xs tracking-[0.14em]"
+        class="fixed inset-0 z-[999] bg-[var(--color-bg-void)]/98 backdrop-blur-lg p-6 flex flex-col justify-between overflow-y-auto overscroll-contain font-code text-xs tracking-[0.14em]"
+        @wheel.self.prevent
+        @touchmove.self.prevent
       >
         <!-- Mobile Drawer Header -->
         <div class="flex items-center justify-between border-b border-[var(--color-muted)] pb-4">

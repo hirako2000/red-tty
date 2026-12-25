@@ -11,6 +11,16 @@ import { getFirstIncompleteLevelId } from '@/services/db.js';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, from, savedPosition) {
+    if (to.hash) {
+      return { el: to.hash, behavior: 'smooth' };
+    }
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({ top: 0, left: 0, behavior: 'smooth' });
+      }, 100);
+    });
+  },
   routes: [
     {
       path: '/',

@@ -358,8 +358,15 @@ const writeStream = (chunk) => {
   }
 };
 
+const focusTerminal = () => {
+  if (term) {
+    term.focus();
+  }
+};
+
 const writeCommand = (cmdText, executeImmediately = true) => {
   if (!term) return;
+  term.focus();
   const cleanCmd = (cmdText || '').trim();
   if (cleanCmd) {
     if (!cmdHistory.length || cmdHistory[cmdHistory.length - 1] !== cleanCmd) {
@@ -428,6 +435,8 @@ defineExpose({
   writeStream,
   writeCommand,
   clearTerminal,
+  focusTerminal,
+  focus: focusTerminal,
 });
 </script>
 
