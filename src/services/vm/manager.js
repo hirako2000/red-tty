@@ -1,10 +1,10 @@
-import { V86VMDriver } from './v86Driver.js';
+import { createVMDriver } from './factory.js';
 import { logger } from '@/services/logger.js';
 import { getLevelHandler } from '@/levels/index.js';
 
 class VMManager {
   constructor() {
-    this.drivers = new Map(); // nodeId -> V86VMDriver instance
+    this.drivers = new Map(); // nodeId -> VMDriver instance
     this.activeLevelHandler = null;
   }
 
@@ -15,7 +15,7 @@ class VMManager {
     this.activeLevelHandler = getLevelHandler(levelDef.id);
 
     for (const nodeConfig of levelDef.nodes) {
-      const driver = new V86VMDriver(nodeConfig);
+      const driver = createVMDriver(nodeConfig, levelDef.id);
       this.drivers.set(nodeConfig.id, driver);
 
       const outputCb = nodeConfig.id === 'attacker-1' ? onAttackerSerialOutput : null;

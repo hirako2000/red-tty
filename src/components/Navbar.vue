@@ -73,7 +73,7 @@ const closeMobileMenu = () => {
       <!-- Right Actions: Typo Picker FIRST + Color Theme Picker SECOND -->
       <div class="flex items-center gap-2 sm:gap-4 shrink-0">
         <!-- 1. TYPOGRAPHY SET WIDGET (FIRST) -->
-        <div class="hidden lg:flex items-center gap-1 p-1 bg-[var(--color-bg-void)] border border-[var(--color-muted)] chamfer-sm text-[10px] shrink-0">
+        <div class="hidden lg:flex items-center gap-1 p-1 bg-[var(--color-bg-void)] chamfer-sm text-[10px] shrink-0">
           <button
             v-for="ty in TYPO_THEMES"
             :key="ty.id"

@@ -90,6 +90,14 @@ export async function getFirstIncompleteLevelId() {
     return 'level-02';
   }
 
+  const level3Progress = await getLevelProgress('level-03');
+  const isLevel3Solved = (level3Progress.status && level3Progress.status.includes('solved')) ||
+                         (level3Progress.completedSteps && level3Progress.completedSteps.length >= 4);
+
+  if (!isLevel3Solved) {
+    return 'level-03';
+  }
+
   return 'level-01';
 }
 

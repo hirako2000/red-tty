@@ -229,17 +229,43 @@ const parseExplanationContent = (explanationText) => {
                         </template>
                       </div>
 
-                      <!-- Wikipedia Reference Link -->
-                      <div v-if="typeof item === 'object' && item.wikiUrl" class="pt-2 border-t border-[var(--color-muted)]/40 flex items-center gap-1.5 text-[11px]">
-                        <ExternalLink class="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                        <a
-                          :href="item.wikiUrl"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="text-cyan-400 hover:underline font-mono flex items-center gap-1"
-                        >
-                          Wikipedia: {{ item.wikiTitle || item.summary }} <span class="text-[9px]">↗</span>
-                        </a>
+                      <!-- Reference Links (Wikipedia / NIST NVD) -->
+                      <div v-if="typeof item === 'object' && (item.wikiUrl || item.nistUrl || item.refUrl)" class="pt-2 border-t border-[var(--color-muted)]/40 space-y-1.5 text-[11px]">
+                        <div v-if="item.wikiUrl" class="flex items-center gap-1.5">
+                          <ExternalLink class="w-3.5 h-3.5 text-[var(--color-tertiary)] shrink-0" />
+                          <a
+                            :href="item.wikiUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-[var(--color-tertiary)] hover:underline font-mono flex items-center gap-1"
+                          >
+                            Wikipedia: {{ item.wikiTitle || item.summary }} <span class="text-[9px]">↗</span>
+                          </a>
+                        </div>
+
+                        <div v-if="item.nistUrl" class="flex items-center gap-1.5">
+                          <ExternalLink class="w-3.5 h-3.5 text-[var(--color-tertiary)] shrink-0" />
+                          <a
+                            :href="item.nistUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-[var(--color-tertiary)] hover:underline font-mono flex items-center gap-1"
+                          >
+                            NIST NVD: {{ item.nistTitle || 'CVE-2026-123158 Detail' }} <span class="text-[9px]">↗</span>
+                          </a>
+                        </div>
+
+                        <div v-if="item.refUrl && !item.wikiUrl && !item.nistUrl" class="flex items-center gap-1.5">
+                          <ExternalLink class="w-3.5 h-3.5 text-[var(--color-tertiary)] shrink-0" />
+                          <a
+                            :href="item.refUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-[var(--color-tertiary)] hover:underline font-mono flex items-center gap-1"
+                          >
+                            Reference: {{ item.refTitle || item.summary }} <span class="text-[9px]">↗</span>
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </Transition>

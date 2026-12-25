@@ -1,14 +1,17 @@
 import { level01 } from './level-01/index.js';
 import { level02 } from './level-02/index.js';
+import { level03 } from './level-03/index.js';
 import { Level01Handler } from './level-01/handler.js';
 import { Level02Handler } from './level-02/handler.js';
+import { Level03Handler } from './level-03/handler.js';
 import { logger } from '@/services/logger.js';
 
-export const levels = [level01, level02];
+export const levels = [level01, level02, level03];
 
 export const levelHandlers = {
   'level-01': new Level01Handler(),
   'level-02': new Level02Handler(),
+  'level-03': new Level03Handler(),
 };
 
 export function getLevelById(id) {

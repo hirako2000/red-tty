@@ -28,18 +28,28 @@ const terminalRef = ref(null);
 const isResetModalOpen = ref(false);
 
 const activeLevelId = computed(() => {
+  if (route.path.includes('level-3')) return 'level-03';
   if (route.path.includes('level-2')) return 'level-02';
   return 'level-01';
 });
 
 const activeLevelNum = computed(() => {
-  return activeLevelId.value === 'level-02' ? 2 : 1;
+  if (activeLevelId.value === 'level-03') return 3;
+  if (activeLevelId.value === 'level-02') return 2;
+  return 1;
 });
 
 const breadcrumbItems = computed(() => [
   { label: 'Home', to: '/' },
   { label: 'Playground', to: '/playground' },
-  { label: activeLevelId.value === 'level-02' ? 'Level 2: Service Exploitation' : 'Level 1: Subnet Recon' },
+  {
+    label:
+      activeLevelId.value === 'level-03'
+        ? 'Level 3: SSH Key Discovery'
+        : activeLevelId.value === 'level-02'
+        ? 'Level 2: Service Exploitation'
+        : 'Level 1: Subnet Recon',
+  },
 ]);
 
 const loadCurrentLevel = async () => {

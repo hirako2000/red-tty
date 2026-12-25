@@ -268,11 +268,130 @@ export const globalInfoRegistry = {
       },
     ],
   },
+
+  ssh: {
+    title: 'ssh (Secure Shell Protocol & Client)',
+    category: 'Network Tool & Protocol',
+    description: 'An encrypted network protocol and CLI utility for establishing secure remote terminal sessions. Supports password authentication as well as asymmetric key authentication (RSA, ED25519).',
+    details: [
+      {
+        summary: 'Protocol & Auth',
+        explanation: 'Operates over TCP port 22 to establish encrypted shell sessions.\n\nSupports public-key authentication (RSA, ED25519) and password-based authentication.',
+        wikiUrl: 'https://en.wikipedia.org/wiki/Secure_Shell',
+        wikiTitle: 'Secure Shell Protocol',
+      },
+      {
+        summary: 'Security Context',
+        explanation: 'Even when an SSH server is configured for key-based login, leaving password authentication enabled (or shadow password checking active) leaves the server vulnerable if the underlying C-library or crypt verification logic has bugs.\n\nA well-secured key configuration does not prevent exploitation if password fallback authentication remains exposed.',
+        wikiUrl: 'https://en.wikipedia.org/wiki/Password_authentication',
+        wikiTitle: 'Password Authentication',
+      },
+      {
+        summary: 'Usage',
+        explanation: '# Connect to remote SSH host with password authentication\n`ssh root@10.10.2.20`\n\n# Non-interactive password authentication\n`sshpass -p <password> ssh root@10.10.2.20`\n\n# Authenticate with private key file\n`ssh -i id_rsa root@10.10.2.20`',
+      },
+    ],
+  },
+
+  chmod: {
+    title: 'chmod (File Permission Modifier)',
+    category: 'System Tool',
+    description: 'A standard Unix/Linux system utility used to modify file system access mode bits and permission attributes.',
+    details: [
+      {
+        summary: 'Mode Bits',
+        explanation: 'Mode `600` grants read and write permissions exclusively to the file owner while denying access to group and other users.\n\nRequired by SSH clients for RSA private key files.',
+        wikiUrl: 'https://en.wikipedia.org/wiki/Chmod',
+        wikiTitle: 'chmod (Unix Command)',
+      },
+      {
+        summary: 'Usage',
+        explanation: '# Restrict private key file permissions for SSH\n`chmod 600 id_rsa`\n\n# Make script executable\n`chmod +x script.sh`',
+      },
+    ],
+  },
+
+  '10.10.2.0/24': {
+    title: '10.10.2.0/24 (Secondary Internal Subnet)',
+    category: 'Network Topology',
+    description: 'An internal, secondary 256-address virtual Ethernet CIDR block reachable via network pivoting.',
+    details: [
+      {
+        summary: 'Subnet Range',
+        explanation: 'Defines usable host IP addresses from 10.10.2.1 through 10.10.2.254 under netmask 255.255.255.0 (/24).\n\nHosts on this subnet require network pivoting or internal routing.',
+        wikiUrl: 'https://en.wikipedia.org/wiki/Subnetwork',
+        wikiTitle: 'IP Subnetting',
+      },
+    ],
+  },
+
+  python3: {
+    title: 'python3 (Python 3 Interpreter)',
+    category: 'System Tool',
+    description: 'A high-level programming language and command-line interpreter equipped with standard cryptographic and string manipulation utilities.',
+    details: [
+      {
+        summary: 'Usage',
+        explanation: '# Execute inline Python script\n`python3 -c \'print("A"*300)\'`',
+        wikiUrl: 'https://en.wikipedia.org/wiki/Python_(programming_language)',
+        wikiTitle: 'Python Programming Language',
+      },
+    ],
+  },
+
+  'cve-2026-123158': {
+    title: 'CVE-2026-123158 (SSHole Auth Bypass)',
+    category: 'Vulnerability',
+    description: 'An authentication bypass vulnerability in OpenSSH builds compiled against musl libc without PAM where oversized password strings match passwordless shadow account hashes.',
+    details: [
+      {
+        summary: 'Mechanism',
+        explanation: 'In musl libc without PAM, passing passwords exceeding 256 bytes causes `crypt()` to return `*` instead of NULL.\n\nBecause `/etc/shadow` uses `*` for active passwordless accounts (such as SSH-key-only users), OpenSSH\'s constant-time check evaluates `*` == `*` as true and grants shell access.',
+        wikiUrl: 'https://en.wikipedia.org/wiki/Crypt_(C)',
+        wikiTitle: 'crypt (C library function)',
+        nistUrl: 'https://nvd.nist.gov/vuln/detail/cve-2026-123158',
+        nistTitle: 'NVD CVE-2026-123158 Detail',
+      },
+      {
+        summary: 'Impact',
+        explanation: 'Allows unauthenticated remote attackers to bypass SSH password verification and gain root shell access by sending a 256+ character password payload.',
+        nistUrl: 'https://nvd.nist.gov/vuln/detail/cve-2026-123158',
+        nistTitle: 'NVD CVE-2026-123158 Detail',
+      },
+    ],
+  },
+
+  musl: {
+    title: 'musl libc (Standard C Library)',
+    category: 'Operating System',
+    description: 'An ultra-lightweight standard C library implementation standard on Alpine Linux systems.',
+    details: [
+      {
+        summary: 'crypt() Bug',
+        explanation: 'In musl versions without PAM, passing passwords longer than 256 bytes causes `crypt()` to return `*` instead of NULL.\n\nBecause `/etc/shadow` uses `*` for active passwordless accounts (such as SSH-key-only users), OpenSSH\'s constant-time check evaluates `*` == `*` as true and grants shell access.',
+        wikiUrl: 'https://en.wikipedia.org/wiki/Musl',
+        wikiTitle: 'musl C Library',
+      },
+    ],
+  },
+
+  '10.10.2.20': {
+    title: '10.10.2.20 (Internal Alpine Target Node)',
+    category: 'Network Identity',
+    description: 'Target node IPv4 address (`target-2` / `alpine-sshole-node`) on secondary internal subnet 10.10.2.0/24.',
+    details: [
+      {
+        summary: 'Services',
+        explanation: 'Runs OpenSSH 9.2p1 (musl/alpine build) on TCP port 22.',
+      },
+    ],
+  },
 };
 
 const keyAliases = {
   netcat: 'nc',
   id: 'whoami',
+  '22': 'ssh',
   'target-1': '10.10.1.20',
   'target-2': '10.10.1.30',
   'target-3': '10.10.1.40',

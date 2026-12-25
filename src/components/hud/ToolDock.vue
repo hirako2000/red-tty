@@ -9,6 +9,17 @@ import Button from '@/components/Button.vue';
 const emit = defineEmits(['execute-command']);
 
 const tools = computed(() => {
+  if (levelStore.currentLevelId === 'level-03') {
+    return [
+      { id: 'nmap-pivot', label: 'nmap -sn <subnet-range>', toolKey: 'nmap', cmd: 'nmap -sn <subnet-range>', desc: 'Sweep secondary internal subnet range' },
+      { id: 'nc-ssh', label: 'nc -v <target-ip> 22', toolKey: 'nc', cmd: 'nc -v <target-ip> 22', desc: 'Audit internal SSH daemon port & grab banner' },
+      { id: 'python-payload', label: 'python3 -c \'print("A"*<length>)\'', toolKey: 'python3', cmd: 'python3 -c \'print("A"*<length>)\'', desc: 'Generate 300-byte oversized password payload' },
+      { id: 'ssh-shell', label: 'ssh <user>@<target-ip>', toolKey: 'ssh', cmd: 'ssh <user>@<target-ip>', desc: 'Connect interactive SSH shell session' },
+      { id: 'ping-internal', label: 'ping -c 2 <target-ip>', toolKey: 'ping', cmd: 'ping -c 2 <target-ip>', desc: 'Verify target host reachability' },
+      { id: 'whoami-priv', label: 'whoami', toolKey: 'whoami', cmd: 'whoami', desc: 'Check effective shell user privileges' },
+    ];
+  }
+
   if (levelStore.currentLevelId === 'level-02') {
     return [
       { id: 'ping', label: 'ping -c 2 <target-ip>', toolKey: 'ping', cmd: 'ping -c 2 <target-ip>', desc: 'Verify target host reachability' },

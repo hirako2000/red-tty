@@ -66,7 +66,9 @@ const router = createRouter({
       name: 'playground-root',
       beforeEnter: async (to, from, next) => {
         const nextLevelId = await getFirstIncompleteLevelId();
-        const targetPath = nextLevelId === 'level-02' ? '/playground/level-2' : '/playground/level-1';
+        let targetPath = '/playground/level-1';
+        if (nextLevelId === 'level-02') targetPath = '/playground/level-2';
+        if (nextLevelId === 'level-03') targetPath = '/playground/level-3';
         next(targetPath);
       },
     },
@@ -78,6 +80,11 @@ const router = createRouter({
     {
       path: '/playground/level-2',
       name: 'playground-level-2',
+      component: PlaygroundView,
+    },
+    {
+      path: '/playground/level-3',
+      name: 'playground-level-3',
       component: PlaygroundView,
     },
   ],
