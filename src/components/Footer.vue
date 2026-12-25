@@ -14,7 +14,7 @@ import { ExternalLink } from '@lucide/vue';
           </span>
           <span class="text-[var(--color-muted)] hidden sm:inline">//</span>
           <span class="text-[var(--color-secondary)] text-[11px] hidden lg:inline">
-            OFFENSIVE SECURITY PLAYGROUND IN THE BROWSER.
+            OFFSEC PLAYGROUND.
           </span>
         </div>
 

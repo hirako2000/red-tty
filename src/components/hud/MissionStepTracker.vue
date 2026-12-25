@@ -14,6 +14,10 @@ const sequence = computed(() => {
   ];
 });
 
+const activeLevelNum = computed(() => {
+  return levelStore.currentLevelId === 'level-02' ? 2 : 1;
+});
+
 const progressPct = computed(() => {
   if (!sequence.value.length) return 0;
   return Math.round((levelStore.completedSteps.length / sequence.value.length) * 100);
@@ -75,17 +79,27 @@ const isStepActive = (idx) => {
             'p-3.5 chamfer-sm transition-all duration-200 space-y-1.5',
             isStepDone(idx)
               ? 'border border-[var(--color-primary)]/80 bg-[var(--color-bg-void)] shadow-[0_0_10px_var(--color-primary-dim)]'
-              : 'border border-slate-800 bg-slate-900/60',
+              : isStepActive(idx)
+              ? 'border border-[var(--color-tertiary)] bg-[var(--color-bg-void)] shadow-[0_0_10px_var(--color-tertiary-glow)]'
+              : 'border border-[var(--color-muted)] bg-[var(--color-bg-void)] opacity-80',
           ]"
         >
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2 font-bold text-xs">
               <CheckCircle2 v-if="isStepDone(idx)" class="w-4 h-4 text-[var(--color-primary)] shrink-0" />
-              <ChevronRight v-else-if="isStepActive(idx)" class="w-4 h-4 text-cyan-400 animate-pulse shrink-0" />
-              <Circle v-else class="w-4 h-4 text-slate-500 shrink-0" />
+              <ChevronRight v-else-if="isStepActive(idx)" class="w-4 h-4 text-[var(--color-tertiary)] animate-pulse shrink-0" />
+              <Circle v-else class="w-4 h-4 text-[var(--color-subtle)] shrink-0" />
 
-              <span :class="isStepDone(idx) ? 'text-[var(--color-primary)] text-glow' : isStepActive(idx) ? 'text-cyan-300' : 'text-slate-400'">
-                STEP 1.{{ s.step }}: {{ s.name }}
+              <span
+                :class="
+                  isStepDone(idx)
+                    ? 'text-[var(--color-primary)] text-glow'
+                    : isStepActive(idx)
+                    ? 'text-[var(--color-tertiary)] text-glow-tertiary'
+                    : 'text-[var(--color-subtle)]'
+                "
+              >
+                STEP {{ activeLevelNum }}.{{ s.step }}: {{ s.name }}
               </span>
             </div>
 
@@ -95,20 +109,32 @@ const isStepActive = (idx) => {
                 isStepDone(idx)
                   ? 'bg-[var(--color-primary-dim)] text-[var(--color-primary)] border-[var(--color-primary)] text-glow'
                   : isStepActive(idx)
-                  ? 'bg-cyan-950/60 text-cyan-400 border-cyan-700/80'
-                  : 'bg-slate-800/80 text-slate-400 border-slate-700',
+                  ? 'bg-[var(--color-tertiary-glow)]/20 text-[var(--color-tertiary)] border-[var(--color-tertiary)] text-glow-tertiary'
+                  : 'bg-[var(--color-primary-dim)]/30 text-[var(--color-subtle)] border-[var(--color-muted)]',
               ]"
             >
               {{ isStepDone(idx) ? 'ACCOMPLISHED [✓]' : isStepActive(idx) ? 'IN PROGRESS [>]' : 'PENDING [...]' }}
             </span>
           </div>
 
-          <div :class="['text-[11px] leading-relaxed pl-6', isStepDone(idx) ? 'text-[var(--color-body)]' : 'text-slate-400']">
+          <div
+            :class="[
+              'text-[11px] leading-relaxed pl-6',
+              isStepDone(idx) || isStepActive(idx) ? 'text-[var(--color-body)]' : 'text-[var(--color-subtle)]',
+            ]"
+          >
             {{ s.explanation }}
           </div>
 
-          <div :class="['flex items-center justify-between pl-6 text-[10px] pt-1 border-t', isStepDone(idx) ? 'border-[var(--color-muted)]/50 text-[var(--color-subtle)]' : 'border-slate-800 text-slate-500']">
-            <span>RECOMMENDED COMMAND: <code :class="[isStepDone(idx) ? 'text-[var(--color-primary)]' : 'text-slate-300', 'font-mono']">$ {{ s.hintCommand || s.command }}</code></span>
+          <div
+            :class="[
+              'flex items-center justify-between pl-6 text-[10px] pt-1 border-t',
+              isStepDone(idx) || isStepActive(idx)
+                ? 'border-[var(--color-muted)]/50 text-[var(--color-subtle)]'
+                : 'border-[var(--color-muted)]/30 text-[var(--color-subtle)]/70',
+            ]"
+          >
+            <span>RECOMMENDED COMMAND: <code :class="[isStepDone(idx) ? 'text-[var(--color-primary)]' : isStepActive(idx) ? 'text-[var(--color-tertiary)]' : 'text-[var(--color-secondary)]', 'font-mono']">$ {{ s.hintCommand || s.command }}</code></span>
           </div>
         </div>
       </div>
