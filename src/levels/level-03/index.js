@@ -6,7 +6,7 @@ export const level03 = {
   estimatedTime: '10–15 minutes',
   subnet: '10.10.2.0/24',
   description:
-    'Sweep secondary internal subnet 10.10.2.0/24 to discover active target hosts. Fingerprint the OpenSSH daemon and underlying Alpine/musl C-library stack, generate a 300-character oversized password payload to trigger CVE-2026-123158 (SSHole logic bug), and bypass password authentication to spawn a root shell.',
+    'Sweep secondary internal subnet 10.10.2.0/24 to discover active target hosts. Fingerprint the OpenSSH daemon and underlying Alpine/musl C-library stack, generate an oversized password payload (256+ characters) to trigger CVE-2026-123158 (SSHole logic bug), and bypass password authentication to spawn a root shell.',
 
   nodes: [
     {
@@ -20,7 +20,7 @@ export const level03 = {
       rootChildren: {
         'notes.txt': {
           type: 'file',
-          content: "Attacker Workstation (attacker-1) — Kali Lite Edition\nSecondary Target Subnet: 10.10.2.0/24\nObjective: Sweep secondary subnet, fingerprint the target OpenSSH daemon & musl C-library build, generate a 300-byte password payload, and bypass SSH authentication (CVE-2026-123158).\n",
+          content: "Attacker Workstation (attacker-1) — Kali Lite Edition\nSecondary Target Subnet: 10.10.2.0/24\nObjective: Sweep secondary subnet, fingerprint the target OpenSSH daemon & musl C-library build, generate an oversized password payload, and bypass SSH authentication (CVE-2026-123158).\n",
         },
         'tools': {
           type: 'dir',
@@ -57,7 +57,7 @@ export const level03 = {
   ],
 
   objective: {
-    summary: '1. Sweep subnet 10.10.2.0/24 for live target hosts. 2. Fingerprint OpenSSH & musl libc build. 3. Construct a 300-byte password payload. 4. Bypass SSH authentication to spawn a root shell.',
+    summary: '1. Sweep subnet 10.10.2.0/24 for live target hosts. 2. Fingerprint OpenSSH & musl libc build. 3. Construct an oversized password payload. 4. Bypass SSH authentication to spawn a root shell.',
     targetId: 'target-2',
     targetIp: '10.10.2.20',
     targetPort: 22,
@@ -67,7 +67,7 @@ export const level03 = {
   solverMetadata: {
     subtitle: '// EXECUTES REAL SSH AUTH-BYPASS COMMANDS IN ATTACKER PTY',
     modalSubtitle: 'Real-Time Network Recon & SSHole Exploitation Sequence',
-    modalConfirmMessage: "CONFIRMATION REQUIRED: This will send real network reconnaissance, C-library banner fingerprinting, 300-byte password payload generation, and SSH auth-bypass commands into attacker-1's PTY serial interface.",
+    modalConfirmMessage: "CONFIRMATION REQUIRED: This will send network reconnaissance, C-library banner fingerprinting, oversized password payload generation, and SSH auth-bypass commands into attacker-1's PTY serial interface.",
     modalConfirmText: 'RUN RECON & SSHOLE EXPLOIT',
     completeTitle: 'LEVEL 3 RECON & SSHOLE EXPLOITATION ACCOMPLISHED',
     completeDesc: 'You have successfully bypassed SSH password authentication via the musl crypt() logic bug and established root shell access for Level 3.',
@@ -89,13 +89,13 @@ export const level03 = {
     {
       id: 3,
       title: 'Hint 3: Oversized Password Payload Generation (CVE-2026-123158)',
-      text: 'On Alpine Linux builds compiled against musl libc without PAM, musl\'s `crypt()` function returns `*` for passwords exceeding 256 bytes. Use Python 3 to generate a 300-character payload string: run `python3 -c \'print("A"*300)\'`.',
+      text: 'On Alpine Linux builds compiled against musl libc without PAM, musl\'s `crypt()` function returns `*` for passwords exceeding 256 bytes. Use Python 3 to generate an oversized payload string: run `python3 -c \'print("A"*300)\'`.',
       toolRef: 'cve-2026-123158',
     },
     {
       id: 4,
       title: 'Hint 4: SSH Password Authentication Bypass',
-      text: 'Authenticate over SSH using the 300-character payload string as the password: run `sshpass -p $(python3 -c \'print("A"*300)\') ssh root@<target-ip>` or supply the 300-byte payload at the password prompt to trigger CVE-2026-123158.',
+      text: 'Authenticate over SSH using the oversized payload string as the password: run `sshpass -p $(python3 -c \'print("A"*300)\') ssh root@<target-ip>` or supply an oversized payload (256+ bytes) at the password prompt to trigger CVE-2026-123158.',
       toolRef: 'ssh',
     },
   ],
@@ -122,7 +122,7 @@ export const level03 = {
       name: 'Oversized Password Payload Construction (python3)',
       command: 'python3 -c \'print("A"*300)\'',
       hintCommand: 'python3 -c \'print("A"*<length>)\'',
-      explanation: 'Use Python 3 to generate a 300-character oversized password payload to trigger the musl crypt() \'*\' truncation logic bug.',
+      explanation: 'Use Python 3 to generate an oversized password payload (256+ bytes) to trigger the musl crypt() \'*\' truncation logic bug.',
       expectedPattern: /AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/i,
     },
     {
@@ -130,7 +130,7 @@ export const level03 = {
       name: 'SSH Auth-Bypass & Root Shell Access (CVE-2026-123158)',
       command: 'sshpass -p $(python3 -c \'print("A"*300)\') ssh root@10.10.2.20',
       hintCommand: 'ssh <user>@<target-ip>',
-      explanation: 'Transmit the 300-byte password payload to trigger CVE-2026-123158, bypass shadow password hashing, and spawn a root shell.',
+      explanation: 'Transmit the oversized password payload to trigger CVE-2026-123158, bypass shadow password hashing, and spawn a root shell.',
       expectedPattern: /FLAG\{ssh0l3_musl_crypt_byp4ss_f8e2\}|Welcome to OpenSSH|root@target-2/i,
     },
   ],

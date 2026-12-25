@@ -33,6 +33,11 @@ const hasUndiscoveredTargets = computed(() => {
   return Object.values(vmStore.nodes).some((n) => n.id !== 'attacker-1' && !n.isDiscovered);
 });
 
+const undiscoveredSubnetIp = computed(() => {
+  const subnet = levelStore.levelData?.subnet || '10.10.1.0/24';
+  return subnet.replace(/\.0\/\d+$/, '.?');
+});
+
 const triggerInfo = (entryKey) => {
   if (!entryKey) return;
   const resolved = getInfoEntry(entryKey, levelStore.levelData);
@@ -178,10 +183,10 @@ const triggerInfo = (entryKey) => {
           </div>
 
           <div class="text-xs font-bold font-mono text-[var(--color-secondary)]">
-            IP: 10.10.1.?
+            IP: {{ undiscoveredSubnetIp }}
           </div>
           <div class="text-[10px] text-[var(--color-subtle)] leading-relaxed">
-            Run ping or nmap 10.10.1.0/24 subnet scan to reveal hosts.
+            Run ping or nmap to reveal active target hosts.
           </div>
 
           <div class="pt-2 border-t border-[var(--color-muted)] flex items-center justify-between text-[10px]">

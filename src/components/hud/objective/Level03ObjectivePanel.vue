@@ -19,7 +19,7 @@ const triggerInfo = (entryKey) => {
     title="Level 3: SSH Auth Bypass (CVE-2026-123158)"
     difficulty="Intermediate"
     estimated-time="10–15 minutes"
-    summary="1. Sweep subnet 10.10.2.0/24 for live target hosts. 2. Fingerprint OpenSSH & musl libc build. 3. Construct a 300-byte password payload. 4. Bypass SSH authentication to spawn a root shell."
+    summary="1. Sweep subnet 10.10.2.0/24 for live target hosts. 2. Fingerprint OpenSSH & musl libc build. 3. Construct an oversized password payload. 4. Bypass SSH authentication to spawn a root shell."
   >
     <template #metadata>
       <div class="flex items-center gap-4 pt-1 text-[11px] text-[var(--color-secondary)] flex-wrap border-t border-[var(--color-muted)]/50 mt-2 font-code">

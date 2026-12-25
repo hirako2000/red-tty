@@ -79,7 +79,7 @@ export const level01 = {
   solverMetadata: {
     subtitle: '// EXECUTES REAL RECON COMMANDS IN ATTACKER PTY ACROSS VIRTUAL SUBNET',
     modalSubtitle: 'Real-Time Subnet Reconnaissance Sequence',
-    modalConfirmMessage: "CONFIRMATION REQUIRED: This will send real network reconnaissance commands into attacker-1's PTY serial interface across virtual subnet 10.10.1.0/24.",
+    modalConfirmMessage: "CONFIRMATION REQUIRED: This will send network reconnaissance commands into attacker-1's PTY serial interface across virtual subnet 10.10.1.0/24.",
     modalConfirmText: 'RUN RECON SEQUENCE',
     completeTitle: 'LEVEL 1 RECON ACCOMPLISHED & VERIFIED',
     completeDesc: 'You have successfully discovered all active subnet targets and audited listening TCP ports.',

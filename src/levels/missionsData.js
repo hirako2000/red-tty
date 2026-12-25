@@ -123,7 +123,7 @@ export const missionLevels = [
     status: 'PLAYABLE',
     playableUrl: '/playground/level-3',
     description:
-      'Sweep secondary internal subnet 10.10.2.0/24 to discover active target hosts, fingerprint the OpenSSH daemon & musl C-library build, generate a 300-byte password payload to trigger CVE-2026-123158, and bypass password authentication.',
+      'Sweep secondary internal subnet 10.10.2.0/24 to discover active target hosts, fingerprint the OpenSSH daemon & musl C-library build, generate an oversized password payload to trigger CVE-2026-123158, and bypass password authentication.',
     missions: [
       {
         id: 'M-3.1',
@@ -155,7 +155,7 @@ export const missionLevels = [
         target: 'Discovered Target',
         port: '22/tcp',
         command: 'python3 -c \'print("A"*<length>)\'',
-        summary: 'Construct a 300-character payload string to exploit musl crypt() shadow truncation.',
+        summary: 'Construct an oversized password payload to exploit musl crypt() shadow truncation.',
         status: 'PLAYABLE',
       },
       {
@@ -166,7 +166,7 @@ export const missionLevels = [
         target: 'Discovered Target',
         port: '22/tcp',
         command: 'ssh <user>@<target-ip>',
-        summary: 'Transmit 300-character password payload to bypass shadow authentication (CVE-2026-123158) and spawn a root shell.',
+        summary: 'Transmit oversized password payload to bypass shadow authentication (CVE-2026-123158) and spawn a root shell.',
         status: 'PLAYABLE',
       },
     ],
