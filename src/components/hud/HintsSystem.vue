@@ -94,7 +94,7 @@ const renderFormattedInlineCode = (text) => {
               size="sm"
               @click.stop="handleUnlock(idx)"
             >
-              UNLOCK HINT #{{ idx + 1 }}
+              UNLOCK
             </Button>
 
             <template v-else>

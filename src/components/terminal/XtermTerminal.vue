@@ -190,7 +190,7 @@ const initTerminal = async () => {
     }
   });
 
-  // Handle keystrokes
+  // Handle keystrokes (only received when xterm has DOM focus)
   term.onData(async (data) => {
     const isArrowUp = data === '\x1b[A' || data === '\x1bOA' || data === '\u001b[A';
     const isArrowDown = data === '\x1b[B' || data === '\x1bOB' || data === '\u001b[B';
@@ -311,7 +311,10 @@ const initTerminal = async () => {
         }
       }
     } else if (data === '\u0003') {
-      // Ctrl+C
+      // Ctrl+C: Ignore if terminal selection is active to allow browser copying
+      if (term && term.hasSelection()) {
+        return;
+      }
       tabCount = 0;
       inputBuffer = '';
       cursorIndex = 0;
@@ -321,13 +324,13 @@ const initTerminal = async () => {
       tabCount = 0;
       if (cursorIndex === inputBuffer.length) {
         inputBuffer += data;
-        cursorIndex++;
+        cursorIndex += data.length;
         term.write(data);
       } else {
         const left = inputBuffer.slice(0, cursorIndex);
         const right = inputBuffer.slice(cursorIndex);
         inputBuffer = left + data + right;
-        cursorIndex++;
+        cursorIndex += data.length;
         term.write(data + right);
         if (right.length > 0) {
           term.write(`\x1b[${right.length}D`);
